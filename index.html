@@ -1,0 +1,2772 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CR — Soluções Administrativas para Construtoras</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://cdn.jsdelivr.net/npm/echarts@5.5.0/dist/echarts.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
+<script src="https://unpkg.com/lucide@latest"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+<script>
+tailwind.config = {
+  theme: {
+    extend: {
+      colors: {
+        brand: { 50:'#fdf8e8',100:'#f9ecc3',200:'#f3d98a',300:'#edc651',400:'#e0b83a',500:'#D4AF37',600:'#B8860B',700:'#9a7209',800:'#7c5b07',900:'#5e4505' },
+        navy: { 50:'#e8f0f3', 100:'#c5dae2', 200:'#9ec2cf', 300:'#77aabc', 400:'#5a98ad', 500:'#3d869e', 600:'#2d6b80', 700:'#1A3B4C', 800:'#0F2E3D', 900:'#081a23' }
+      },
+      fontFamily: { display:['Outfit','sans-serif'], body:['DM Sans','sans-serif'] }
+    }
+  }
+}
+</script>
+<style>
+/* BASE STYLES */
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{font-family:'DM Sans',sans-serif;background:#0F2E3D;color:#e2e8f0;overflow-x:hidden}
+h1,h2,h3,h4,h5,h6{font-family:'Outfit',sans-serif}
+
+/* SCROLLBAR */
+::-webkit-scrollbar{width:6px}
+::-webkit-scrollbar-track{background:#0F2E3D}
+::-webkit-scrollbar-thumb{background:#334155;border-radius:3px}
+::-webkit-scrollbar-thumb:hover{background:#475569}
+
+/* ANIMATIONS */
+@keyframes fadeInUp{from{opacity:0;transform:translateY(30px)}to{opacity:1;transform:translateY(0)}}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+@keyframes slideInRight{from{opacity:0;transform:translateX(40px)}to{opacity:1;transform:translateX(0)}}
+@keyframes slideInLeft{from{opacity:0;transform:translateX(-40px)}to{opacity:1;transform:translateX(0)}}
+@keyframes scaleIn{from{opacity:0;transform:scale(0.9)}to{opacity:1;transform:scale(1)}}
+@keyframes pulse-glow{0%,100%{box-shadow:0 0 20px rgba(245,158,11,0.15)}50%{box-shadow:0 0 40px rgba(245,158,11,0.3)}}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
+@keyframes countUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+@keyframes shimmer{0%{background-position:-200% 0}100%{background-position:200% 0}}
+
+.animate-fadeInUp{animation:fadeInUp .7s ease forwards}
+.animate-fadeIn{animation:fadeIn .5s ease forwards}
+.animate-slideInRight{animation:slideInRight .6s ease forwards}
+.animate-slideInLeft{animation:slideInLeft .6s ease forwards}
+.animate-scaleIn{animation:scaleIn .5s ease forwards}
+.animate-float{animation:float 3s ease-in-out infinite}
+.animate-pulse-glow{animation:pulse-glow 2s ease-in-out infinite}
+
+.stagger-1{animation-delay:.1s;opacity:0}
+.stagger-2{animation-delay:.2s;opacity:0}
+.stagger-3{animation-delay:.3s;opacity:0}
+.stagger-4{animation-delay:.4s;opacity:0}
+.stagger-5{animation-delay:.5s;opacity:0}
+.stagger-6{animation-delay:.6s;opacity:0}
+
+/* GLASS EFFECT */
+.glass{background:rgba(23,32,51,0.7);backdrop-filter:blur(20px);border:1px solid rgba(255,255,255,0.06)}
+.glass-light{background:rgba(255,255,255,0.03);backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,0.05)}
+
+/* GRADIENT MESH BG */
+.mesh-bg{background:radial-gradient(ellipse at 20% 50%,rgba(245,158,11,0.08) 0%,transparent 50%),radial-gradient(ellipse at 80% 20%,rgba(59,130,246,0.05) 0%,transparent 50%),radial-gradient(ellipse at 50% 80%,rgba(245,158,11,0.04) 0%,transparent 50%)}
+
+/* NOISE TEXTURE */
+.noise{position:relative}
+.noise::before{content:'';position:absolute;inset:0;opacity:0.03;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");pointer-events:none;z-index:0}
+
+/* BUTTON STYLES */
+.btn-primary{background:linear-gradient(135deg,#D4AF37,#B8860B);color:#0F2E3D;font-weight:600;padding:12px 28px;border-radius:12px;border:none;cursor:pointer;transition:all .3s;font-family:'Outfit',sans-serif;letter-spacing:0.02em}
+.btn-primary:hover{transform:translateY(-2px);box-shadow:0 8px 30px rgba(245,158,11,0.35)}
+.btn-secondary{background:rgba(255,255,255,0.05);color:#e2e8f0;font-weight:500;padding:12px 28px;border-radius:12px;border:1px solid rgba(255,255,255,0.1);cursor:pointer;transition:all .3s;font-family:'Outfit',sans-serif}
+.btn-secondary:hover{background:rgba(255,255,255,0.1);border-color:rgba(245,158,11,0.3)}
+.btn-danger{background:rgba(239,68,68,0.15);color:#f87171;font-weight:500;padding:8px 18px;border-radius:10px;border:1px solid rgba(239,68,68,0.2);cursor:pointer;transition:all .3s}
+.btn-danger:hover{background:rgba(239,68,68,0.25)}
+.btn-success{background:rgba(34,197,94,0.15);color:#4ade80;font-weight:500;padding:8px 18px;border-radius:10px;border:1px solid rgba(34,197,94,0.2);cursor:pointer;transition:all .3s}
+.btn-success:hover{background:rgba(34,197,94,0.25)}
+
+/* INPUT STYLES */
+.input-field{background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.08);border-radius:12px;padding:12px 16px;color:#e2e8f0;font-family:'DM Sans',sans-serif;font-size:14px;transition:all .3s;width:100%}
+.input-field:focus{outline:none;border-color:rgba(245,158,11,0.5);box-shadow:0 0 0 3px rgba(245,158,11,0.1)}
+.input-field::placeholder{color:#64748b}
+
+/* CARD */
+.card{background:rgba(23,32,51,0.6);border:1px solid rgba(255,255,255,0.06);border-radius:16px;padding:24px;transition:all .3s}
+.card:hover{border-color:rgba(245,158,11,0.15);transform:translateY(-2px)}
+
+/* SIDEBAR */
+.sidebar{width:260px;min-height:100vh;background:rgba(11,17,32,0.95);border-right:1px solid rgba(255,255,255,0.06);position:fixed;left:0;top:0;z-index:40;transition:all .3s}
+.sidebar-link{display:flex;align-items:center;gap:12px;padding:11px 20px;border-radius:10px;color:#94a3b8;cursor:pointer;transition:all .2s;margin:2px 12px;font-size:14px}
+.sidebar-link:hover{background:rgba(255,255,255,0.05);color:#e2e8f0}
+.sidebar-link.active{background:rgba(245,158,11,0.1);color:#D4AF37;border:1px solid rgba(245,158,11,0.15)}
+
+/* TABS */
+.tab-btn{padding:10px 20px;border-radius:10px;cursor:pointer;transition:all .2s;font-size:14px;font-weight:500;color:#94a3b8;border:1px solid transparent}
+.tab-btn:hover{color:#e2e8f0;background:rgba(255,255,255,0.05)}
+.tab-btn.active{background:rgba(245,158,11,0.12);color:#D4AF37;border-color:rgba(245,158,11,0.2)}
+
+/* BADGE */
+.badge{display:inline-flex;align-items:center;padding:4px 10px;border-radius:20px;font-size:11px;font-weight:600;letter-spacing:0.03em}
+.badge-amber{background:rgba(245,158,11,0.12);color:#C9A227;border:1px solid rgba(245,158,11,0.2)}
+.badge-green{background:rgba(34,197,94,0.12);color:#4ade80;border:1px solid rgba(34,197,94,0.2)}
+.badge-red{background:rgba(239,68,68,0.12);color:#f87171;border:1px solid rgba(239,68,68,0.2)}
+.badge-blue{background:rgba(59,130,246,0.12);color:#60a5fa;border:1px solid rgba(59,130,246,0.2)}
+
+/* TABLE */
+.data-table{width:100%;border-collapse:separate;border-spacing:0}
+.data-table th{text-align:left;padding:12px 16px;font-size:12px;font-weight:600;color:#64748b;text-transform:uppercase;letter-spacing:0.06em;border-bottom:1px solid rgba(255,255,255,0.06)}
+.data-table td{padding:14px 16px;font-size:14px;border-bottom:1px solid rgba(255,255,255,0.03);color:#cbd5e1}
+.data-table tr:hover td{background:rgba(255,255,255,0.02)}
+
+/* TOAST */
+.toast{position:fixed;bottom:30px;right:30px;padding:16px 24px;border-radius:14px;z-index:9999;animation:slideInRight .4s ease;font-weight:500;display:flex;align-items:center;gap:10px}
+.toast-success{background:rgba(22,101,52,0.95);border:1px solid rgba(34,197,94,0.3);color:#bbf7d0}
+.toast-error{background:rgba(127,29,29,0.95);border:1px solid rgba(239,68,68,0.3);color:#fecaca}
+.toast-info{background:rgba(30,58,138,0.95);border:1px solid rgba(59,130,246,0.3);color:#bfdbfe}
+
+/* MODAL */
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,0.6);backdrop-filter:blur(4px);z-index:100;display:flex;align-items:center;justify-content:center;animation:fadeIn .2s ease}
+.modal-content{background:#1A3B4C;border:1px solid rgba(255,255,255,0.08);border-radius:20px;padding:32px;max-width:720px;width:90%;max-height:85vh;overflow-y:auto;animation:scaleIn .3s ease}
+
+/* STAT CARD */
+.stat-card{position:relative;overflow:hidden}
+.stat-card::after{content:'';position:absolute;top:-50%;right:-50%;width:100%;height:100%;background:radial-gradient(circle,rgba(245,158,11,0.06) 0%,transparent 70%);pointer-events:none}
+
+/* PROGRESS BAR */
+.progress-bar{height:8px;border-radius:4px;background:rgba(255,255,255,0.06);overflow:hidden}
+.progress-fill{height:100%;border-radius:4px;transition:width 1s ease}
+
+/* PAGE CONTAINER */
+.page{display:none;min-height:100vh}
+.page.active{display:block}
+.dashboard-page{display:none;padding-left:260px}
+.dashboard-page.active{display:block}
+
+/* LANDING HERO GRID */
+.hero-grid{background-image:linear-gradient(rgba(255,255,255,0.03) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,0.03) 1px,transparent 1px);background-size:60px 60px}
+
+/* RESPONSIVE */
+@media(max-width:768px){
+  .sidebar{transform:translateX(-100%)}
+  .sidebar.open{transform:translateX(0)}
+  .dashboard-page{padding-left:0}
+}
+</style>
+</head>
+<body>
+
+<!-- ==================== LANDING PAGE ==================== -->
+<div id="page-landing" class="page active">
+  <!-- LANDING CONTENT PLACEHOLDER -->
+</div>
+
+<!-- ==================== LOGIN PAGE ==================== -->
+<div id="page-login" class="page">
+  <!-- LOGIN CONTENT PLACEHOLDER -->
+</div>
+
+<!-- ==================== REGISTER PAGE ==================== -->
+<div id="page-register" class="page">
+  <!-- REGISTER CONTENT PLACEHOLDER -->
+</div>
+
+<!-- ==================== CLIENT REGISTER PAGE ==================== -->
+<div id="page-client-register" class="page">
+  <!-- CLIENT REGISTER CONTENT PLACEHOLDER -->
+</div>
+
+<!-- ==================== CONSTRUTORA REGISTER PAGE (via convite) ==================== -->
+<div id="page-construtora-register" class="page">
+  <!-- CONSTRUTORA REGISTER CONTENT PLACEHOLDER -->
+</div>
+
+<!-- ==================== SUPER ADMIN DASHBOARD ==================== -->
+<div id="page-admin" class="dashboard-page">
+  <!-- ADMIN DASHBOARD PLACEHOLDER -->
+</div>
+
+<!-- ==================== CONSTRUTORA DASHBOARD ==================== -->
+<div id="page-construtora" class="dashboard-page">
+  <!-- CONSTRUTORA DASHBOARD PLACEHOLDER -->
+</div>
+
+<!-- ==================== CLIENT DASHBOARD ==================== -->
+<div id="page-client" class="dashboard-page">
+  <!-- CLIENT DASHBOARD PLACEHOLDER -->
+</div>
+
+<!-- ==================== MODAL CONTAINER ==================== -->
+<div id="modal-container"></div>
+
+<!-- ==================== TOAST CONTAINER ==================== -->
+<div id="toast-container"></div>
+
+<script>
+// ==================== APP STATE ====================
+// Carregar dados do localStorage ou iniciar vazio
+const savedData = localStorage.getItem('cr_platform_data');
+const initialData = savedData ? JSON.parse(savedData) : {
+  construtoras: [],
+  clientes: [],
+  gastos: [],
+  midias: [],
+  notificacoes: []
+};
+
+const APP = {
+  currentPage: 'landing',
+  currentRole: null, // 'admin', 'construtora', 'client'
+  currentUser: null,
+  construtoras: initialData.construtoras || [],
+  clientes: initialData.clientes || [],
+  gastos: initialData.gastos || [],
+  midias: initialData.midias || [],
+  notificacoes: initialData.notificacoes || []
+};
+
+// Função para salvar dados no localStorage
+function saveData() {
+  const dataToSave = {
+    construtoras: APP.construtoras,
+    clientes: APP.clientes,
+    gastos: APP.gastos,
+    midias: APP.midias,
+    notificacoes: APP.notificacoes
+  };
+  localStorage.setItem('cr_platform_data', JSON.stringify(dataToSave));
+}
+
+// ==================== UTILITY FUNCTIONS ====================
+function showPage(pageId) {
+  document.querySelectorAll('.page, .dashboard-page').forEach(p => p.classList.remove('active'));
+  const page = document.getElementById('page-' + pageId);
+  if (page) page.classList.add('active');
+  APP.currentPage = pageId;
+  window.scrollTo(0, 0);
+}
+
+function showToast(message, type='success') {
+  const container = document.getElementById('toast-container');
+  const toast = document.createElement('div');
+  toast.className = 'toast toast-' + type;
+  const icons = { success:'✓', error:'✕', info:'ℹ' };
+  toast.innerHTML = `<span style="font-size:18px">${icons[type]||'ℹ'}</span> ${message}`;
+  container.appendChild(toast);
+  setTimeout(() => { toast.style.opacity='0'; toast.style.transform='translateX(40px)'; toast.style.transition='all .3s'; setTimeout(()=>toast.remove(),300); }, 3500);
+}
+
+function showModal(title, content, actions='') {
+  const container = document.getElementById('modal-container');
+  container.innerHTML = `<div class="modal-overlay" onclick="if(event.target===this)closeModal()">
+    <div class="modal-content">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:24px">
+        <h3 style="font-size:20px;font-weight:700;color:#f1f5f9">${title}</h3>
+        <button onclick="closeModal()" style="background:none;border:none;color:#64748b;cursor:pointer;font-size:24px;padding:4px">&times;</button>
+      </div>
+      <div>${content}</div>
+      ${actions ? `<div style="display:flex;gap:12px;justify-content:flex-end;margin-top:28px">${actions}</div>` : ''}
+    </div>
+  </div>`;
+}
+
+function closeModal() {
+  document.getElementById('modal-container').innerHTML = '';
+}
+
+function formatCurrency(val) {
+  return 'R$ ' + val.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+}
+
+function generateId() {
+  return Date.now() + Math.random().toString(36).substr(2, 9);
+}
+
+function getGastosByCliente(clienteId) {
+  return APP.gastos.filter(g => g.clienteId === clienteId);
+}
+
+function getTotalByTipo(clienteId, tipo) {
+  return APP.gastos.filter(g => g.clienteId === clienteId && g.tipo === tipo).reduce((s, g) => s + g.valor, 0);
+}
+
+function getTotalGasto(clienteId) {
+  return APP.gastos.filter(g => g.clienteId === clienteId).reduce((s, g) => s + g.valor, 0);
+}
+
+function getCliente(id) {
+  return APP.clientes.find(c => c.id === id);
+}
+
+// ==================== INIT ====================
+
+
+<!-- SECTIONS WILL BE FILLED BY EDIT -->
+<!-- ===== LANDING PAGE ===== -->
+<script>
+window.renderLanding = function() {
+  document.getElementById('page-landing').innerHTML = `
+  <!-- NAVBAR -->
+  <nav class="fixed top-0 w-full z-50 glass" style="border-top:none;border-left:none;border-right:none">
+    <div style="max-width:1280px;margin:0 auto;padding:16px 32px;display:flex;align-items:center;justify-content:space-between">
+      <div style="display:flex;align-items:center;gap:10px;cursor:pointer" onclick="showPage('landing')">
+        <div style="width:38px;height:38px;background:linear-gradient(135deg,#D4AF37,#B8860B);border-radius:10px;display:flex;align-items:center;justify-content:center;font-weight:800;color:#0F2E3D;font-size:14px;font-family:Outfit">CR</div>
+        <span style="font-family:Outfit;font-weight:700;font-size:20px;color:#f1f5f9">CR</span>
+      </div>
+      <div style="display:flex;align-items:center;gap:8px">
+        <button class="btn-primary" style="padding:10px 22px;font-size:14px" onclick="showPage('login')">Acessar CR</button>
+      </div>
+    </div>
+  </nav>
+
+  <!-- HERO -->
+  <section class="mesh-bg noise" style="min-height:100vh;display:flex;align-items:center;position:relative;overflow:hidden">
+    <div class="hero-grid" style="position:absolute;inset:0;opacity:0.5"></div>
+    <div style="position:absolute;top:15%;right:10%;width:300px;height:300px;background:radial-gradient(circle,rgba(245,158,11,0.12) 0%,transparent 70%);border-radius:50%;filter:blur(60px)"></div>
+    <div style="position:absolute;bottom:20%;left:5%;width:200px;height:200px;background:radial-gradient(circle,rgba(59,130,246,0.08) 0%,transparent 70%);border-radius:50%;filter:blur(40px)"></div>
+    <div style="max-width:1280px;margin:0 auto;padding:120px 32px 80px;position:relative;z-index:1;width:100%">
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:60px;align-items:center">
+        <div>
+          <div class="animate-fadeInUp stagger-1" style="display:inline-flex;align-items:center;gap:8px;padding:8px 16px;border-radius:30px;background:rgba(245,158,11,0.08);border:1px solid rgba(245,158,11,0.15);margin-bottom:28px">
+            <div style="width:6px;height:6px;border-radius:50%;background:#D4AF37"></div>
+            <span style="font-size:13px;color:#C9A227;font-weight:500">Soluções Administrativas para Construtoras</span>
+          </div>
+          <h1 class="animate-fadeInUp stagger-2" style="font-size:clamp(36px,5vw,62px);font-weight:800;line-height:1.08;color:#f8fafc;margin-bottom:24px;letter-spacing:-0.03em">
+            Soluções que sua<br>
+            <span style="background:linear-gradient(135deg,#D4AF37,#C9A227);-webkit-background-clip:text;-webkit-text-fill-color:transparent">construtora precisa</span><br>
+            construtora
+          </h1>
+          <p class="animate-fadeInUp stagger-3" style="font-size:18px;color:#94a3b8;line-height:1.7;margin-bottom:40px;max-width:500px">
+            Gerencie materiais, mão de obra, fretes e orçamentos em tempo real. Notificações automáticas via WhatsApp para seus clientes. Transparência e profissionalismo que geram confiança.
+          </p>
+          <div class="animate-fadeInUp stagger-4" style="display:flex;gap:16px;flex-wrap:wrap">
+            <button class="btn-primary" style="padding:16px 36px;font-size:16px" onclick="showPage('login')">
+              Acessar Painel CR →
+            </button>
+          </div>
+          <div class="animate-fadeInUp stagger-5" style="display:flex;gap:40px;margin-top:48px">
+            <div><div style="font-family:Outfit;font-size:32px;font-weight:800;color:#D4AF37">500+</div><div style="font-size:13px;color:#64748b;margin-top:4px">Construtoras ativas</div></div>
+            <div><div style="font-family:Outfit;font-size:32px;font-weight:800;color:#D4AF37">12k+</div><div style="font-size:13px;color:#64748b;margin-top:4px">Obras gerenciadas</div></div>
+            <div><div style="font-family:Outfit;font-size:32px;font-weight:800;color:#D4AF37">98%</div><div style="font-size:13px;color:#64748b;margin-top:4px">Satisfação</div></div>
+          </div>
+        </div>
+        <div class="animate-fadeInUp stagger-3" style="position:relative">
+          <div class="glass animate-pulse-glow" style="border-radius:20px;padding:28px;position:relative">
+            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:20px">
+              <div>
+                <div style="font-size:12px;color:#64748b;text-transform:uppercase;letter-spacing:0.08em;margin-bottom:4px">Obra em andamento</div>
+                <div style="font-family:Outfit;font-size:18px;font-weight:700;color:#f1f5f9">Residencial Aurora</div>
+              </div>
+              <span class="badge badge-green">Em dia</span>
+            </div>
+            <div style="margin-bottom:20px">
+              <div style="display:flex;justify-content:space-between;margin-bottom:8px">
+                <span style="font-size:13px;color:#94a3b8">Orçamento utilizado</span>
+                <span style="font-size:13px;color:#D4AF37;font-weight:600">67%</span>
+              </div>
+              <div class="progress-bar"><div class="progress-fill" style="width:67%;background:linear-gradient(90deg,#D4AF37,#C9A227)"></div></div>
+            </div>
+            <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px">
+              <div style="background:rgba(255,255,255,0.03);border-radius:12px;padding:14px;text-align:center">
+                <div style="font-size:11px;color:#64748b;margin-bottom:4px">Materiais</div>
+                <div style="font-family:Outfit;font-size:16px;font-weight:700;color:#C9A227">R$ 33.6k</div>
+              </div>
+              <div style="background:rgba(255,255,255,0.03);border-radius:12px;padding:14px;text-align:center">
+                <div style="font-size:11px;color:#64748b;margin-bottom:4px">Mão de Obra</div>
+                <div style="font-family:Outfit;font-size:16px;font-weight:700;color:#60a5fa">R$ 8.4k</div>
+              </div>
+              <div style="background:rgba(255,255,255,0.03);border-radius:12px;padding:14px;text-align:center">
+                <div style="font-size:11px;color:#64748b;margin-bottom:4px">Fretes</div>
+                <div style="font-family:Outfit;font-size:16px;font-weight:700;color:#4ade80">R$ 3.7k</div>
+              </div>
+            </div>
+            <div style="margin-top:16px;display:flex;align-items:center;gap:10px;padding:12px;background:rgba(34,197,94,0.06);border:1px solid rgba(34,197,94,0.1);border-radius:12px">
+              <div style="width:32px;height:32px;background:rgba(34,197,94,0.15);border-radius:8px;display:flex;align-items:center;justify-content:center;color:#4ade80;font-size:16px">✓</div>
+              <div>
+                <div style="font-size:13px;color:#bbf7d0;font-weight:500">Notificação enviada</div>
+                <div style="font-size:11px;color:#64748b">João Silva recebeu via WhatsApp</div>
+              </div>
+            </div>
+          </div>
+          <div class="animate-float glass" style="position:absolute;top:-20px;right:-20px;border-radius:14px;padding:16px 20px;z-index:2">
+            <div style="font-size:11px;color:#64748b;margin-bottom:4px">Economia</div>
+            <div style="font-family:Outfit;font-size:22px;font-weight:800;color:#4ade80">-23%</div>
+            <div style="font-size:10px;color:#64748b">vs. média do setor</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FEATURES -->
+  <section style="padding:100px 32px;max-width:1280px;margin:0 auto">
+    <div style="text-align:center;margin-bottom:64px">
+      <div style="font-size:13px;color:#D4AF37;font-weight:600;text-transform:uppercase;letter-spacing:0.1em;margin-bottom:12px">Funcionalidades</div>
+      <h2 style="font-size:clamp(28px,4vw,44px);font-weight:800;color:#f1f5f9;letter-spacing:-0.02em;margin-bottom:16px">Tudo que sua construtora precisa</h2>
+      <p style="font-size:17px;color:#64748b;max-width:560px;margin:0 auto">Uma plataforma completa para gestão financeira de obras, com transparência total para construtoras e clientes.</p>
+    </div>
+    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:24px">
+      ${[
+        {icon:'📊',title:'Gestão de Gastos',desc:'Controle materiais, mão de obra e fretes em abas separadas com totais em tempo real.'},
+        {icon:'📱',title:'Notificação WhatsApp',desc:'Clientes recebem alertas automáticos sempre que uma compra é registrada na obra.'},
+        {icon:'📸',title:'Fotos e Vídeos',desc:'Registre o andamento da obra com uploads de fotos, vídeos e documentos.'},
+        {icon:'📄',title:'Notas Fiscais',desc:'Anexe notas fiscais de todas as compras para total transparência e organização.'},
+        {icon:'📈',title:'Orçamento vs Real',desc:'Gráficos comparativos mostrando previsto vs. gasto real em cada etapa da obra.'},
+        {icon:'📋',title:'Relatório PDF',desc:'Gere relatórios completos em PDF com todos os detalhes financeiros da obra.'},
+      ].map((f,i) => `
+        <div class="card animate-fadeInUp stagger-${i+1}" style="padding:32px">
+          <div style="width:52px;height:52px;background:rgba(245,158,11,0.08);border:1px solid rgba(245,158,11,0.12);border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:24px;margin-bottom:20px">${f.icon}</div>
+          <h3 style="font-family:Outfit;font-size:18px;font-weight:700;color:#f1f5f9;margin-bottom:10px">${f.title}</h3>
+          <p style="font-size:14px;color:#94a3b8;line-height:1.7">${f.desc}</p>
+        </div>
+      `).join('')}
+    </div>
+  </section>
+
+  <!-- HOW IT WORKS -->
+  <section style="padding:80px 32px;background:rgba(255,255,255,0.01);border-top:1px solid rgba(255,255,255,0.04);border-bottom:1px solid rgba(255,255,255,0.04)">
+    <div style="max-width:1280px;margin:0 auto">
+      <div style="text-align:center;margin-bottom:64px">
+        <div style="font-size:13px;color:#D4AF37;font-weight:600;text-transform:uppercase;letter-spacing:0.1em;margin-bottom:12px">Como funciona</div>
+        <h2 style="font-size:clamp(28px,4vw,44px);font-weight:800;color:#f1f5f9;letter-spacing:-0.02em">Simples em 3 passos</h2>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:40px">
+        ${[
+          {num:'01',title:'Receba seu Acesso',desc:'Entre em contato conosco e receba um link de convite exclusivo para cadastrar sua construtora na plataforma CR.'},
+          {num:'02',title:'Adicione seus Clientes',desc:'Cadastre as obras e clientes. Eles recebem um link para acompanhar tudo em tempo real.'},
+          {num:'03',title:'Registre e Acompanhe',desc:'Lance gastos, envie fotos e notas fiscais. O cliente é notificado automaticamente.'},
+        ].map(s => `
+          <div style="text-align:center">
+            <div style="font-family:Outfit;font-size:64px;font-weight:900;background:linear-gradient(135deg,rgba(245,158,11,0.3),rgba(245,158,11,0.05));-webkit-background-clip:text;-webkit-text-fill-color:transparent;margin-bottom:16px">${s.num}</div>
+            <h3 style="font-family:Outfit;font-size:20px;font-weight:700;color:#f1f5f9;margin-bottom:10px">${s.title}</h3>
+            <p style="font-size:14px;color:#94a3b8;line-height:1.7">${s.desc}</p>
+          </div>
+        `).join('')}
+      </div>
+    </div>
+  </section>
+
+  <!-- ROLES -->
+  <section style="padding:100px 32px;max-width:1280px;margin:0 auto">
+    <div style="text-align:center;margin-bottom:64px">
+      <div style="font-size:13px;color:#D4AF37;font-weight:600;text-transform:uppercase;letter-spacing:0.1em;margin-bottom:12px">Para todos os níveis</div>
+      <h2 style="font-size:clamp(28px,4vw,44px);font-weight:800;color:#f1f5f9;letter-spacing:-0.02em">Cada um com seu acesso</h2>
+    </div>
+    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:24px">
+      <div class="card" style="padding:32px;border-top:3px solid #D4AF37">
+        <div style="font-size:13px;color:#D4AF37;font-weight:600;margin-bottom:8px">ADMINISTRADOR CR</div>
+        <h3 style="font-family:Outfit;font-size:20px;font-weight:700;color:#f1f5f9;margin-bottom:12px">Você (Plataforma)</h3>
+        <ul style="list-style:none;font-size:14px;color:#94a3b8;line-height:2.2">
+          <li>✓ Cadastrar construtoras</li>
+          <li>✓ Gerar links de convite</li>
+          <li>✓ Suspender / remover</li>
+          <li>✓ Visão global do sistema</li>
+        </ul>
+      </div>
+      <div class="card" style="padding:32px;border-top:3px solid #60a5fa">
+        <div style="font-size:13px;color:#60a5fa;font-weight:600;margin-bottom:8px">CONSTRUTORA</div>
+        <h3 style="font-family:Outfit;font-size:20px;font-weight:700;color:#f1f5f9;margin-bottom:12px">Sua Empresa</h3>
+        <ul style="list-style:none;font-size:14px;color:#94a3b8;line-height:2.2">
+          <li>✓ Acesso via convite</li>
+          <li>✓ Cadastrar clientes e obras</li>
+          <li>✓ Registrar gastos e notas</li>
+          <li>✓ Enviar fotos e vídeos</li>
+          <li>✓ Notificar via WhatsApp</li>
+        </ul>
+      </div>
+      <div class="card" style="padding:32px;border-top:3px solid #4ade80">
+        <div style="font-size:13px;color:#4ade80;font-weight:600;margin-bottom:8px">CLIENTE FINAL</div>
+        <h3 style="font-family:Outfit;font-size:20px;font-weight:700;color:#f1f5f9;margin-bottom:12px">Dono da Obra</h3>
+        <ul style="list-style:none;font-size:14px;color:#94a3b8;line-height:2.2">
+          <li>✓ Acompanhar gastos em tempo real</li>
+          <li>✓ Ver orçamento vs. real</li>
+          <li>✓ Receber notificações</li>
+          <li>✓ Solicitar relatório PDF</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer style="padding:40px 32px;border-top:1px solid rgba(255,255,255,0.04)">
+    <div style="max-width:1280px;margin:0 auto;display:flex;justify-content:space-between;align-items:center">
+      <div style="display:flex;align-items:center;gap:10px">
+        <div style="width:30px;height:30px;background:linear-gradient(135deg,#D4AF37,#B8860B);border-radius:8px;display:flex;align-items:center;justify-content:center;font-weight:800;color:#0F2E3D;font-size:11px;font-family:Outfit">CR</div>
+        <span style="font-family:Outfit;font-weight:600;font-size:15px;color:#64748b">CR © 2024</span>
+      </div>
+      <div style="font-size:13px;color:#475569">Soluções Administrativas para Construtoras</div>
+    </div>
+  </footer>`;
+}
+</script>
+<!-- ===== LOGIN PAGE ===== -->
+<script>
+window.renderLogin = function() {
+  document.getElementById('page-login').innerHTML = `
+  <div style="min-height:100vh;display:flex;align-items:center;justify-content:center;position:relative" class="mesh-bg">
+    <div class="hero-grid" style="position:absolute;inset:0;opacity:0.3"></div>
+    <div style="position:absolute;top:20%;left:10%;width:250px;height:250px;background:radial-gradient(circle,rgba(245,158,11,0.08) 0%,transparent 70%);border-radius:50%;filter:blur(50px)"></div>
+    <div style="width:100%;max-width:440px;padding:24px;position:relative;z-index:1">
+      <div style="text-align:center;margin-bottom:36px">
+        <div onclick="showPage('landing')" style="display:inline-flex;align-items:center;gap:10px;cursor:pointer;margin-bottom:32px">
+          <div style="width:42px;height:42px;background:linear-gradient(135deg,#D4AF37,#B8860B);border-radius:12px;display:flex;align-items:center;justify-content:center;font-weight:800;color:#0F2E3D;font-size:16px;font-family:Outfit">CR</div>
+          <span style="font-family:Outfit;font-weight:700;font-size:22px;color:#f1f5f9">CR</span>
+        </div>
+        <h2 style="font-family:Outfit;font-size:28px;font-weight:800;color:#f1f5f9;margin-bottom:8px">Bem-vindo à CR</h2>
+        <p style="font-size:14px;color:#64748b">Soluções Administrativas para Construtoras</p>
+      </div>
+      <div class="glass" style="padding:36px;border-radius:20px">
+        <div style="margin-bottom:20px">
+          <label style="display:block;font-size:13px;font-weight:500;color:#94a3b8;margin-bottom:8px">E-mail</label>
+          <input type="email" id="login-email" class="input-field" placeholder="seu@email.com">
+        </div>
+        <div style="margin-bottom:28px">
+          <label style="display:block;font-size:13px;font-weight:500;color:#94a3b8;margin-bottom:8px">Senha</label>
+          <input type="password" id="login-password" class="input-field" placeholder="••••••••">
+        </div>
+        <button class="btn-primary" style="width:100%;padding:14px;font-size:15px" onclick="handleLogin()">
+          Entrar no Painel CR
+        </button>
+      </div>
+      <div style="text-align:center;margin-top:24px">
+         <button class="btn-secondary" style="font-size:13px;padding:8px 16px" onclick="showPage('landing')">← Voltar</button>
+      </div>
+    </div>
+  </div>`;
+}
+
+function handleLogin() {
+  const email = document.getElementById('login-email').value;
+  const password = document.getElementById('login-password').value;
+  
+  // Credenciais do Super Admin
+  const ADMIN_EMAIL = 'conradoreis7@gmail.com';
+  const ADMIN_PASSWORD = 'conrado07';
+  
+  // Verificar se é o Super Admin
+  if (email === ADMIN_EMAIL && password === ADMIN_PASSWORD) {
+    APP.currentRole = 'admin';
+    APP.currentUser = { nome: 'Administrador CR', email: ADMIN_EMAIL };
+    showPage('admin');
+    setTimeout(() => { initAdminCharts(); }, 100);
+    showToast('Bem-vindo ao Painel CR!', 'success');
+    return;
+  }
+  
+  // Verificar se é uma construtora cadastrada
+  const construtora = APP.construtoras.find(c => c.email === email && c.senha === password);
+  if (construtora) {
+    APP.currentRole = 'construtora';
+    APP.currentUser = { nome: construtora.nome, email: construtora.email, id: construtora.id };
+    showPage('construtora');
+    setTimeout(() => { 
+      initConstrutoraCharts(); 
+      switchConstrutoraTab('overview'); 
+    }, 100);
+    showToast(`Bem-vinda, ${construtora.nome}!`, 'success');
+    return;
+  }
+  
+  // Verificar se é um cliente final cadastrado
+  const cliente = APP.clientes.find(c => c.email === email && c.senha === password);
+  if (cliente) {
+    APP.currentRole = 'client';
+    APP.currentUser = { nome: cliente.nome, email: cliente.email, id: cliente.id };
+    showPage('client');
+    setTimeout(() => { initClientCharts(); }, 100);
+    showToast(`Bem-vindo, ${cliente.nome}!`, 'success');
+    return;
+  }
+  
+  // Se não for nenhum dos dois, mostrar erro
+  showToast('E-mail ou senha incorretos', 'error');
+}
+
+window.renderConstrutoraRegister = function() {
+  // Verificar se há código de convite na URL
+  const urlParams = new URLSearchParams(window.location.search);
+  const inviteCode = urlParams.get('code');
+  
+  document.getElementById('page-construtora-register').innerHTML = `
+  <div style="min-height:100vh;display:flex;align-items:center;justify-content:center;position:relative" class="mesh-bg">
+    <div class="hero-grid" style="position:absolute;inset:0;opacity:0.3"></div>
+    <div style="width:100%;max-width:480px;padding:24px;position:relative;z-index:1">
+      <div style="text-align:center;margin-bottom:36px">
+        <div style="display:inline-flex;align-items:center;gap:10px;margin-bottom:32px">
+          <div style="width:42px;height:42px;background:linear-gradient(135deg,#D4AF37,#B8860B);border-radius:12px;display:flex;align-items:center;justify-content:center;font-weight:800;color:#0F2E3D;font-size:16px;font-family:Outfit">CR</div>
+          <span style="font-family:Outfit;font-weight:700;font-size:22px;color:#f1f5f9">CR</span>
+        </div>
+        <h2 style="font-family:Outfit;font-size:28px;font-weight:800;color:#f1f5f9;margin-bottom:8px">Cadastro de Construtora</h2>
+        <p style="font-size:14px;color:#64748b">Plataforma CR — Crie sua conta para gerenciar suas obras</p>
+      </div>
+      <div class="glass" style="padding:36px;border-radius:20px">
+        ${!inviteCode ? `
+          <div style="padding:16px;background:rgba(239,68,68,0.1);border:1px solid rgba(239,68,68,0.2);border-radius:12px;margin-bottom:20px">
+            <div style="font-size:14px;color:#f87171;font-weight:600;margin-bottom:4px">⚠ Código de convite necessário</div>
+            <div style="font-size:13px;color:#94a3b8">Você precisa de um código de convite válido para se cadastrar. Solicite ao administrador da plataforma CR.</div>
+          </div>
+          <button class="btn-secondary" style="width:100%" onclick="showPage('login')">Voltar ao Login</button>
+        ` : `
+          <div style="padding:12px;background:rgba(34,197,94,0.1);border:1px solid rgba(34,197,94,0.2);border-radius:12px;margin-bottom:20px">
+            <div style="font-size:13px;color:#4ade80;font-weight:500">✓ Código de convite validado: <strong>${inviteCode}</strong></div>
+          </div>
+          <div style="margin-bottom:18px">
+            <label style="display:block;font-size:13px;font-weight:500;color:#94a3b8;margin-bottom:8px">Nome da Construtora</label>
+            <input type="text" id="reg-construtora-nome" class="input-field" placeholder="Ex: Construtora ABC">
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:18px">
+            <div>
+              <label style="display:block;font-size:13px;font-weight:500;color:#94a3b8;margin-bottom:8px">CNPJ</label>
+              <input type="text" id="reg-construtora-cnpj" class="input-field" placeholder="00.000.000/0001-00">
+            </div>
+            <div>
+              <label style="display:block;font-size:13px;font-weight:500;color:#94a3b8;margin-bottom:8px">Telefone</label>
+              <input type="text" id="reg-construtora-tel" class="input-field" placeholder="(00) 00000-0000">
+            </div>
+          </div>
+          <div style="margin-bottom:18px">
+            <label style="display:block;font-size:13px;font-weight:500;color:#94a3b8;margin-bottom:8px">E-mail</label>
+            <input type="email" id="reg-construtora-email" class="input-field" placeholder="contato@suaconstrutora.com">
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:28px">
+            <div>
+              <label style="display:block;font-size:13px;font-weight:500;color:#94a3b8;margin-bottom:8px">Senha</label>
+              <input type="password" id="reg-construtora-senha" class="input-field" placeholder="••••••••">
+            </div>
+            <div>
+              <label style="display:block;font-size:13px;font-weight:500;color:#94a3b8;margin-bottom:8px">Confirmar Senha</label>
+              <input type="password" id="reg-construtora-senha2" class="input-field" placeholder="••••••••">
+            </div>
+          </div>
+          <button class="btn-primary" style="width:100%;padding:14px;font-size:15px" onclick="handleConstrutoraRegister('${inviteCode}')">
+            Criar Conta de Construtora
+          </button>
+          <div style="text-align:center;margin-top:20px">
+            <span style="font-size:13px;color:#64748b">Já tem conta? </span>
+            <a onclick="showPage('login')" style="font-size:13px;color:#D4AF37;cursor:pointer;font-weight:500">Fazer login</a>
+          </div>
+        `}
+      </div>
+      <div style="text-align:center;margin-top:24px">
+         <button class="btn-secondary" style="font-size:13px;padding:8px 16px" onclick="showPage('landing')">← Voltar</button>
+      </div>
+    </div>
+  </div>`;
+}
+
+function handleConstrutoraRegister(inviteCode) {
+  const nome = document.getElementById('reg-construtora-nome').value;
+  const cnpj = document.getElementById('reg-construtora-cnpj').value;
+  const tel = document.getElementById('reg-construtora-tel').value;
+  const email = document.getElementById('reg-construtora-email').value;
+  const senha = document.getElementById('reg-construtora-senha').value;
+  const senha2 = document.getElementById('reg-construtora-senha2').value;
+  
+  if (!nome || !email || !senha) {
+    showToast('Preencha todos os campos obrigatórios', 'error');
+    return;
+  }
+  
+  if (senha !== senha2) {
+    showToast('As senhas não coincidem', 'error');
+    return;
+  }
+  
+  if (senha.length < 6) {
+    showToast('A senha deve ter pelo menos 6 caracteres', 'error');
+    return;
+  }
+  
+  // Adicionar construtora ao sistema
+  const newId = APP.construtoras.length + 1;
+  const novaConstrutora = {
+    id: newId,
+    nome: nome,
+    email: email,
+    telefone: tel,
+    cnpj: cnpj || '—',
+    status: 'ativa',
+    clientes: 0,
+    obras: 0,
+    dataCriacao: new Date().toISOString().split('T')[0],
+    linkAtivo: true,
+    senha: senha, // Em produção, isso seria hasheado
+    inviteCode: inviteCode
+  };
+  
+  APP.construtoras.push(novaConstrutora);
+  saveData(); // Salvar no localStorage
+  
+  showToast('Conta criada com sucesso! Faça login.', 'success');
+  
+  // Redirecionar para login após 2 segundos
+  setTimeout(() => {
+    showPage('login');
+  }, 2000);
+}
+</script>
+<!-- ===== REGISTER PAGE ===== -->
+<script>
+window.renderRegister = function() {
+  document.getElementById('page-register').innerHTML = `
+  <div style="min-height:100vh;display:flex;align-items:center;justify-content:center;position:relative" class="mesh-bg">
+    <div class="hero-grid" style="position:absolute;inset:0;opacity:0.3"></div>
+    <div style="width:100%;max-width:480px;padding:24px;position:relative;z-index:1">
+      <div style="text-align:center;margin-bottom:36px">
+        <div onclick="showPage('landing')" style="display:inline-flex;align-items:center;gap:10px;cursor:pointer;margin-bottom:32px">
+          <div style="width:42px;height:42px;background:linear-gradient(135deg,#D4AF37,#B8860B);border-radius:12px;display:flex;align-items:center;justify-content:center;font-weight:800;color:#0F2E3D;font-size:16px;font-family:Outfit">CR</div>
+          <span style="font-family:Outfit;font-weight:700;font-size:22px;color:#f1f5f9">CR</span>
+        </div>
+        <h2 style="font-family:Outfit;font-size:28px;font-weight:800;color:#f1f5f9;margin-bottom:8px">Cadastro de Construtora</h2>
+        <p style="font-size:14px;color:#64748b">Plataforma CR — Use o código de convite para criar sua conta</p>
+      </div>
+      <div class="glass" style="padding:36px;border-radius:20px">
+        <div style="margin-bottom:18px">
+          <label style="display:block;font-size:13px;font-weight:500;color:#94a3b8;margin-bottom:8px">Nome da Construtora</label>
+          <input type="text" class="input-field" placeholder="Ex: Construtora Horizonte">
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:18px">
+          <div>
+            <label style="display:block;font-size:13px;font-weight:500;color:#94a3b8;margin-bottom:8px">CNPJ</label>
+            <input type="text" class="input-field" placeholder="00.000.000/0001-00">
+          </div>
+          <div>
+            <label style="display:block;font-size:13px;font-weight:500;color:#94a3b8;margin-bottom:8px">Telefone</label>
+            <input type="text" class="input-field" placeholder="(00) 00000-0000">
+          </div>
+        </div>
+        <div style="margin-bottom:18px">
+          <label style="display:block;font-size:13px;font-weight:500;color:#94a3b8;margin-bottom:8px">E-mail</label>
+          <input type="email" class="input-field" placeholder="contato@suaconstrutora.com">
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:28px">
+          <div>
+            <label style="display:block;font-size:13px;font-weight:500;color:#94a3b8;margin-bottom:8px">Senha</label>
+            <input type="password" class="input-field" placeholder="••••••••">
+          </div>
+          <div>
+            <label style="display:block;font-size:13px;font-weight:500;color:#94a3b8;margin-bottom:8px">Confirmar Senha</label>
+            <input type="password" class="input-field" placeholder="••••••••">
+          </div>
+        </div>
+        <div style="margin-bottom:24px">
+          <label style="display:block;font-size:13px;font-weight:500;color:#94a3b8;margin-bottom:8px">Código de Convite *</label>
+          <input type="text" class="input-field" placeholder="Insira o código recebido da equipe CR" style="border-color:rgba(212,175,55,0.3)">
+          <p style="font-size:11px;color:#C9A227;margin-top:6px">Você precisa de um código de convite válido. Solicite à equipe CR.</p>
+        </div>
+        <button class="btn-primary" style="width:100%;padding:14px;font-size:15px" onclick="showToast('Conta criada com sucesso! Faça login.','success');showPage('login')">
+          Criar Conta
+        </button>
+      </div>
+      <div style="text-align:center;margin-top:24px">
+         <button class="btn-secondary" style="font-size:13px;padding:8px 16px" onclick="showPage('login')">← Voltar ao login</button>
+      </div>
+    </div>
+  </div>`;
+}
+</script>
+<!-- ===== CLIENT REGISTER PAGE ===== -->
+<script>
+window.renderClientRegister = function() {
+  // Verificar se há código de convite na URL
+  const urlParams = new URLSearchParams(window.location.search);
+  const inviteCode = urlParams.get('code');
+  const clienteId = urlParams.get('clienteId');
+  
+  document.getElementById('page-client-register').innerHTML = `
+  <div style="min-height:100vh;display:flex;align-items:center;justify-content:center;position:relative" class="mesh-bg">
+    <div class="hero-grid" style="position:absolute;inset:0;opacity:0.3"></div>
+    <div style="width:100%;max-width:440px;padding:24px;position:relative;z-index:1">
+      <div style="text-align:center;margin-bottom:36px">
+        <div style="display:inline-flex;align-items:center;gap:10px;margin-bottom:32px">
+          <div style="width:42px;height:42px;background:linear-gradient(135deg,#D4AF37,#B8860B);border-radius:12px;display:flex;align-items:center;justify-content:center;font-weight:800;color:#0F2E3D;font-size:16px;font-family:Outfit">CR</div>
+          <span style="font-family:Outfit;font-weight:700;font-size:22px;color:#f1f5f9">CR</span>
+        </div>
+        <h2 style="font-family:Outfit;font-size:28px;font-weight:800;color:#f1f5f9;margin-bottom:8px">Acompanhe sua Obra</h2>
+        <p style="font-size:14px;color:#64748b">Plataforma CR — Acompanhamento em tempo real</p>
+      </div>
+      <div class="glass" style="padding:36px;border-radius:20px">
+        ${!inviteCode ? `
+          <div style="padding:16px;background:rgba(239,68,68,0.1);border:1px solid rgba(239,68,68,0.2);border-radius:12px;margin-bottom:20px">
+            <div style="font-size:14px;color:#f87171;font-weight:600;margin-bottom:4px">⚠ Convite necessário</div>
+            <div style="font-size:13px;color:#94a3b8">Você precisa de um link de convite da construtora para se cadastrar.</div>
+          </div>
+          <button class="btn-secondary" style="width:100%" onclick="showPage('login')">Voltar ao Login</button>
+        ` : `
+          <div style="padding:12px;background:rgba(34,197,94,0.1);border:1px solid rgba(34,197,94,0.2);border-radius:12px;margin-bottom:20px">
+            <div style="font-size:13px;color:#4ade80;font-weight:500">✓ Convite validado</div>
+          </div>
+          <div style="margin-bottom:18px">
+            <label style="display:block;font-size:13px;font-weight:500;color:#94a3b8;margin-bottom:8px">Nome Completo</label>
+            <input type="text" id="reg-cliente-nome" class="input-field" placeholder="Seu nome completo">
+          </div>
+          <div style="margin-bottom:18px">
+            <label style="display:block;font-size:13px;font-weight:500;color:#94a3b8;margin-bottom:8px">E-mail</label>
+            <input type="email" id="reg-cliente-email" class="input-field" placeholder="seu@email.com">
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:28px">
+            <div>
+              <label style="display:block;font-size:13px;font-weight:500;color:#94a3b8;margin-bottom:8px">Senha</label>
+              <input type="password" id="reg-cliente-senha" class="input-field" placeholder="••••••••">
+            </div>
+            <div>
+              <label style="display:block;font-size:13px;font-weight:500;color:#94a3b8;margin-bottom:8px">Confirmar</label>
+              <input type="password" id="reg-cliente-senha2" class="input-field" placeholder="••••••••">
+            </div>
+          </div>
+          <button class="btn-primary" style="width:100%;padding:14px;font-size:15px" onclick="handleClientRegister('${inviteCode}', '${clienteId}')">
+            Criar Minha Conta
+          </button>
+          <div style="text-align:center;margin-top:20px">
+            <span style="font-size:13px;color:#64748b">Já tem conta? </span>
+            <a onclick="showPage('login')" style="font-size:13px;color:#D4AF37;cursor:pointer;font-weight:500">Fazer login</a>
+          </div>
+        `}
+      </div>
+      <div style="text-align:center;margin-top:24px">
+         <button class="btn-secondary" style="font-size:13px;padding:8px 16px" onclick="showPage('landing')">← Voltar</button>
+      </div>
+    </div>
+  </div>`;
+}
+
+function handleClientRegister(inviteCode, clienteId) {
+  const nome = document.getElementById('reg-cliente-nome').value;
+  const email = document.getElementById('reg-cliente-email').value;
+  const senha = document.getElementById('reg-cliente-senha').value;
+  const senha2 = document.getElementById('reg-cliente-senha2').value;
+  
+  if (!nome || !email || !senha) {
+    showToast('Preencha todos os campos obrigatórios', 'error');
+    return;
+  }
+  
+  if (senha !== senha2) {
+    showToast('As senhas não coincidem', 'error');
+    return;
+  }
+  
+  if (senha.length < 6) {
+    showToast('A senha deve ter pelo menos 6 caracteres', 'error');
+    return;
+  }
+  
+  // Atualizar cliente existente com os dados de login
+  const clienteExistente = APP.clientes.find(c => c.id === parseInt(clienteId));
+  if (clienteExistente) {
+    // Atualizar o cliente existente com os dados de login
+    clienteExistente.senha = senha;
+    clienteExistente.email = email;
+    clienteExistente.nome = nome;
+    saveData(); // Salvar no localStorage
+    
+    showToast('Conta criada com sucesso! Faça login.', 'success');
+  } else {
+    showToast('Cliente não encontrado. Solicite um novo link de convite.', 'error');
+    return;
+  }
+  
+  // Redirecionar para login após 2 segundos
+  setTimeout(() => {
+    showPage('login');
+  }, 2000);
+}
+</script>
+<!-- ===== SUPER ADMIN DASHBOARD ===== -->
+<script>
+window.renderAdminDashboard = function() {
+  document.getElementById('page-admin').innerHTML = `
+  <!-- SIDEBAR -->
+  <div class="sidebar" id="admin-sidebar">
+    <div style="padding:24px 20px;border-bottom:1px solid rgba(255,255,255,0.06)">
+      <div style="display:flex;align-items:center;gap:10px">
+        <div style="width:36px;height:36px;background:linear-gradient(135deg,#D4AF37,#B8860B);border-radius:10px;display:flex;align-items:center;justify-content:center;font-weight:800;color:#0F2E3D;font-size:13px;font-family:Outfit">CR</div>
+        <div>
+          <div style="font-family:Outfit;font-weight:700;font-size:16px;color:#f1f5f9">CR</div>
+          <div style="font-size:11px;color:#D4AF37;font-weight:500">Administrador</div>
+        </div>
+      </div>
+    </div>
+    <div style="padding:16px 0;overflow-y:auto;max-height:calc(100vh - 200px)">
+      <div class="sidebar-link active" onclick="switchAdminTab('overview')" data-tab="overview">
+        <span style="font-size:18px">📊</span> Visão Geral
+      </div>
+      <div class="sidebar-link" onclick="switchAdminTab('links')" data-tab="links">
+        <span style="font-size:18px">🔗</span> Links de Convite
+      </div>
+      <!-- CONSTRUTORAS SECTION -->
+      <div style="padding:12px 20px 6px;display:flex;justify-content:space-between;align-items:center">
+        <span style="font-size:10px;font-weight:700;color:#475569;text-transform:uppercase;letter-spacing:0.1em">Construtoras</span>
+        <button onclick="showAddConstrutoraModal()" style="background:rgba(245,158,11,0.1);border:1px solid rgba(245,158,11,0.2);border-radius:6px;width:22px;height:22px;display:flex;align-items:center;justify-content:center;cursor:pointer;color:#D4AF37;font-size:14px;line-height:1" title="Nova Construtora">+</button>
+      </div>
+      <div id="sidebar-construtoras-list"></div>
+    </div>
+    <div style="position:absolute;bottom:0;left:0;right:0;padding:20px;border-top:1px solid rgba(255,255,255,0.06)">
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:12px">
+        <div style="width:34px;height:34px;background:rgba(212,175,55,0.12);border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:700;color:#D4AF37">CR</div>
+        <div>
+          <div style="font-size:13px;font-weight:600;color:#e2e8f0">Administrador CR</div>
+          <div style="font-size:11px;color:#64748b">admin@cr.com</div>
+        </div>
+      </div>
+      <button onclick="logout()" style="width:100%;padding:8px;background:rgba(239,68,68,0.08);border:1px solid rgba(239,68,68,0.15);border-radius:8px;color:#f87171;font-size:12px;cursor:pointer;font-family:DM Sans;transition:all .2s" onmouseover="this.style.background='rgba(239,68,68,0.15)'" onmouseout="this.style.background='rgba(239,68,68,0.08)'">
+        Sair do Painel
+      </button>
+    </div>
+  </div>
+
+  <!-- MAIN CONTENT -->
+  <div style="padding:32px;min-height:100vh">
+    <!-- HEADER -->
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:32px">
+      <div>
+        <h1 style="font-family:Outfit;font-size:28px;font-weight:800;color:#f1f5f9">Painel Administrativo CR</h1>
+        <p style="font-size:14px;color:#64748b;margin-top:4px">Gerencie todas as construtoras da plataforma</p>
+      </div>
+      <div style="display:flex;gap:12px">
+        <button class="btn-primary" onclick="showAddConstrutoraModal()" style="display:flex;align-items:center;gap:8px">
+          <span style="font-size:16px">+</span> Nova Construtora
+        </button>
+      </div>
+    </div>
+
+    <!-- ADMIN TAB: OVERVIEW -->
+    <div id="admin-tab-overview">
+      <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:20px;margin-bottom:32px">
+        ${[
+          {label:'Construtoras Ativas',value:'0',sub:'Cadastre sua primeira',color:'#D4AF37',icon:'🏢'},
+          {label:'Total de Clientes',value:'0',sub:'Nenhum cadastrado',color:'#60a5fa',icon:'👥'},
+          {label:'Obras em Andamento',value:'0',sub:'Aguardando cadastro',color:'#4ade80',icon:'🏗️'},
+          {label:'Receita Mensal',value:'R$ 0',sub:'Sem movimentação',color:'#a78bfa',icon:'💰'},
+        ].map((s,i) => `
+          <div class="card stat-card animate-fadeInUp stagger-${i+1}" style="padding:24px">
+            <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:16px">
+              <div style="width:44px;height:44px;background:${s.color}12;border:1px solid ${s.color}25;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:20px">${s.icon}</div>
+            </div>
+            <div style="font-family:Outfit;font-size:30px;font-weight:800;color:#f1f5f9;margin-bottom:4px">${s.value}</div>
+            <div style="font-size:13px;color:#64748b">${s.label}</div>
+            <div style="font-size:11px;color:${s.color};margin-top:8px;font-weight:500">${s.sub}</div>
+          </div>
+        `).join('')}
+      </div>
+      <div style="display:grid;grid-template-columns:2fr 1fr;gap:24px">
+        <div class="card" style="padding:24px">
+          <h3 style="font-family:Outfit;font-size:16px;font-weight:700;color:#f1f5f9;margin-bottom:20px">Crescimento de Construtoras</h3>
+          <div id="admin-chart-growth" style="height:280px"></div>
+        </div>
+        <div class="card" style="padding:24px">
+          <h3 style="font-family:Outfit;font-size:16px;font-weight:700;color:#f1f5f9;margin-bottom:20px">Status das Construtoras</h3>
+          <div id="admin-chart-status" style="height:280px"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ADMIN TAB: CONSTRUTORAS -->
+    <div id="admin-tab-construtoras" style="display:none">
+      <div class="card" style="padding:0;overflow:hidden">
+        <div style="padding:20px 24px;border-bottom:1px solid rgba(255,255,255,0.06);display:flex;justify-content:space-between;align-items:center">
+          <h3 style="font-family:Outfit;font-size:16px;font-weight:700;color:#f1f5f9">Construtoras Cadastradas</h3>
+          <input type="text" class="input-field" style="width:260px;padding:8px 14px;font-size:13px" placeholder="Buscar construtora...">
+        </div>
+        <table class="data-table" id="admin-construtoras-table">
+          <thead>
+            <tr>
+              <th>Construtora</th>
+              <th>CNPJ</th>
+              <th>Clientes</th>
+              <th>Obras</th>
+              <th>Status</th>
+              <th>Ações</th>
+            </tr>
+          </thead>
+          <tbody id="admin-construtoras-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ADMIN TAB: LINKS -->
+    <div id="admin-tab-links" style="display:none">
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:24px">
+        <div class="card" style="padding:28px">
+          <h3 style="font-family:Outfit;font-size:16px;font-weight:700;color:#f1f5f9;margin-bottom:8px">Gerar Link de Convite</h3>
+          <p style="font-size:13px;color:#64748b;margin-bottom:24px">Gere links para novas construtoras se cadastrarem na plataforma.</p>
+          <div style="margin-bottom:18px">
+            <label style="display:block;font-size:13px;font-weight:500;color:#94a3b8;margin-bottom:8px">Nome da Construtora (referência)</label>
+            <input type="text" id="invite-construtora-name" class="input-field" placeholder="Ex: Construtora ABC">
+          </div>
+          <div style="margin-bottom:24px">
+            <label style="display:block;font-size:13px;font-weight:500;color:#94a3b8;margin-bottom:8px">Validade do Link</label>
+            <select class="input-field" id="invite-expiry">
+              <option value="7">7 dias</option>
+              <option value="30" selected>30 dias</option>
+              <option value="90">90 dias</option>
+            </select>
+          </div>
+          <button class="btn-primary" style="width:100%" onclick="generateInviteLink()">Gerar Link de Convite</button>
+          <div id="generated-link-container" style="display:none;margin-top:20px">
+            <label style="display:block;font-size:13px;font-weight:500;color:#94a3b8;margin-bottom:8px">Link Gerado:</label>
+            <div style="display:flex;gap:8px">
+              <input type="text" id="generated-link" class="input-field" readonly style="font-size:12px;color:#D4AF37">
+              <button onclick="copyInviteLink()" style="padding:8px 16px;background:rgba(245,158,11,0.12);border:1px solid rgba(245,158,11,0.2);border-radius:10px;color:#C9A227;cursor:pointer;font-size:13px;white-space:nowrap">Copiar</button>
+            </div>
+          </div>
+        </div>
+        <div class="card" style="padding:28px">
+          <h3 style="font-family:Outfit;font-size:16px;font-weight:700;color:#f1f5f9;margin-bottom:20px">Links Ativos</h3>
+          <div id="active-links-list">
+            <div style="text-align:center;padding:32px;color:#64748b">
+              <div style="font-size:32px;margin-bottom:12px">🔗</div>
+              <div style="font-size:14px;margin-bottom:4px">Nenhum link gerado</div>
+              <div style="font-size:12px">Gere links de convite para cadastrar construtoras</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ADMIN TAB: CONSTRUTORA DETAIL -->
+    <div id="admin-tab-construtora-detail" style="display:none"></div>
+  </div>`;
+  renderAdminConstrutorasTable();
+  renderSidebarConstrutoras();
+}
+
+window.renderAdminConstrutorasTable = function() {
+  const tbody = document.getElementById('admin-construtoras-tbody');
+  if (!tbody) return;
+  
+  if (APP.construtoras.length === 0) {
+    tbody.innerHTML = `
+      <tr>
+        <td colspan="6" style="text-align:center;padding:48px;color:#64748b">
+          <div style="font-size:48px;margin-bottom:16px">🏢</div>
+          <div style="font-size:16px;font-weight:600;color:#94a3b8;margin-bottom:8px">Nenhuma construtora cadastrada</div>
+          <div style="font-size:14px">Clique em "+ Nova Construtora" para adicionar sua primeira construtora</div>
+        </td>
+      </tr>
+    `;
+    return;
+  }
+  
+  tbody.innerHTML = APP.construtoras.map(c => `
+    <tr>
+      <td>
+        <div style="display:flex;align-items:center;gap:12px">
+          <div style="width:38px;height:38px;background:rgba(245,158,11,0.1);border-radius:10px;display:flex;align-items:center;justify-content:center;font-weight:700;color:#D4AF37;font-size:14px">${c.nome.charAt(0)}</div>
+          <div>
+            <div style="font-weight:600;color:#e2e8f0">${c.nome}</div>
+            <div style="font-size:12px;color:#64748b">${c.email}</div>
+          </div>
+        </div>
+      </td>
+      <td style="font-family:monospace;font-size:13px">${c.cnpj}</td>
+      <td>${c.clientes}</td>
+      <td>${c.obras}</td>
+      <td><span class="badge ${c.status==='ativa'?'badge-green':'badge-red'}">${c.status==='ativa'?'Ativa':'Suspensa'}</span></td>
+      <td>
+        <div style="display:flex;gap:8px">
+          <button onclick="toggleConstrutoraStatus(${c.id})" class="${c.status==='ativa'?'btn-danger':'btn-success'}" style="padding:6px 14px;font-size:12px">
+            ${c.status==='ativa'?'Suspender':'Ativar'}
+          </button>
+          <button onclick="removeConstrutora(${c.id})" class="btn-danger" style="padding:6px 14px;font-size:12px;background:rgba(239,68,68,0.08)">
+            Remover
+          </button>
+        </div>
+      </td>
+    </tr>
+  `).join('');
+}
+
+function switchAdminTab(tab) {
+  ['overview','construtoras','links','construtora-detail'].forEach(t => {
+    const el = document.getElementById('admin-tab-'+t);
+    if(el) el.style.display = t===tab ? 'block' : 'none';
+  });
+  document.querySelectorAll('#admin-sidebar .sidebar-link').forEach(l => {
+    l.classList.toggle('active', l.dataset.tab === tab);
+  });
+  if(tab==='overview') initAdminCharts();
+}
+
+window.renderSidebarConstrutoras = function() {
+  const container = document.getElementById('sidebar-construtoras-list');
+  if(!container) return;
+  
+  if (APP.construtoras.length === 0) {
+    container.innerHTML = `
+      <div style="padding:20px 16px;text-align:center;color:#64748b">
+        <div style="font-size:12px">Nenhuma construtora</div>
+        <div style="font-size:11px;margin-top:4px">Cadastre sua primeira</div>
+      </div>
+    `;
+    return;
+  }
+  
+  container.innerHTML = APP.construtoras.map(c => `
+    <div class="sidebar-link" onclick="viewConstrutora(${c.id})" data-construtora-id="${c.id}" style="padding:10px 16px;margin:2px 12px">
+      <div style="display:flex;align-items:center;gap:10px;width:100%">
+        <div style="width:32px;height:32px;background:${c.status==='ativa'?'rgba(34,197,94,0.1)':'rgba(239,68,68,0.1)'};border-radius:8px;display:flex;align-items:center;justify-content:center;font-weight:700;color:${c.status==='ativa'?'#4ade80':'#f87171'};font-size:12px;flex-shrink:0">${c.nome.charAt(0)}</div>
+        <div style="flex:1;min-width:0">
+          <div style="font-size:13px;font-weight:600;color:#e2e8f0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${c.nome}</div>
+          <div style="font-size:11px;color:#64748b">${c.clientes} clientes • ${c.obras} obras</div>
+        </div>
+        <div style="width:6px;height:6px;border-radius:50%;background:${c.status==='ativa'?'#4ade80':'#f87171'};flex-shrink:0"></div>
+      </div>
+    </div>
+  `).join('');
+}
+
+function viewConstrutora(id) {
+  const c = APP.construtoras.find(x=>x.id===id);
+  if(!c) return;
+  switchAdminTab('construtora-detail');
+  const container = document.getElementById('admin-tab-construtora-detail');
+  if(!container) return;
+  const clientes = APP.clientes.filter(cl=>cl.construtoraId===id);
+  container.innerHTML = `
+    <div style="margin-bottom:24px">
+      <button onclick="switchAdminTab('overview')" style="background:none;border:none;color:#64748b;cursor:pointer;font-size:13px;display:flex;align-items:center;gap:6px;margin-bottom:16px;font-family:DM Sans" onmouseover="this.style.color='#e2e8f0'" onmouseout="this.style.color='#64748b'">
+        ← Voltar
+      </button>
+      <div class="card" style="padding:28px">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start">
+          <div style="display:flex;gap:16px;align-items:center">
+            <div style="width:56px;height:56px;background:${c.status==='ativa'?'rgba(34,197,94,0.1)':'rgba(239,68,68,0.1)'};border-radius:14px;display:flex;align-items:center;justify-content:center;font-weight:800;color:${c.status==='ativa'?'#4ade80':'#f87171'};font-size:22px">${c.nome.charAt(0)}</div>
+            <div>
+              <h2 style="font-family:Outfit;font-size:24px;font-weight:800;color:#f1f5f9;margin-bottom:4px">${c.nome}</h2>
+              <div style="display:flex;gap:16px;font-size:13px;color:#94a3b8">
+                <span>📧 ${c.email}</span>
+                <span>📱 ${c.telefone}</span>
+              </div>
+            </div>
+          </div>
+          <div style="display:flex;gap:8px">
+            <span class="badge ${c.status==='ativa'?'badge-green':'badge-red'}">${c.status==='ativa'?'Ativa':'Suspensa'}</span>
+            <button onclick="toggleConstrutoraStatus(${c.id});viewConstrutora(${c.id})" class="${c.status==='ativa'?'btn-danger':'btn-success'}" style="padding:8px 16px;font-size:12px">
+              ${c.status==='ativa'?'Suspender':'Ativar'}
+            </button>
+            <button onclick="removeConstrutora(${c.id})" class="btn-danger" style="padding:8px 16px;font-size:12px">Remover</button>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:24px">
+      <div class="card" style="padding:20px">
+        <div style="font-size:11px;color:#64748b;text-transform:uppercase;letter-spacing:0.06em;margin-bottom:8px">CNPJ</div>
+        <div style="font-family:Outfit;font-size:16px;font-weight:700;color:#e2e8f0">${c.cnpj}</div>
+      </div>
+      <div class="card" style="padding:20px">
+        <div style="font-size:11px;color:#64748b;text-transform:uppercase;letter-spacing:0.06em;margin-bottom:8px">Clientes</div>
+        <div style="font-family:Outfit;font-size:24px;font-weight:800;color:#60a5fa">${clientes.length}</div>
+      </div>
+      <div class="card" style="padding:20px">
+        <div style="font-size:11px;color:#64748b;text-transform:uppercase;letter-spacing:0.06em;margin-bottom:8px">Obras</div>
+        <div style="font-family:Outfit;font-size:24px;font-weight:800;color:#4ade80">${c.obras}</div>
+      </div>
+      <div class="card" style="padding:20px">
+        <div style="font-size:11px;color:#64748b;text-transform:uppercase;letter-spacing:0.06em;margin-bottom:8px">Desde</div>
+        <div style="font-family:Outfit;font-size:16px;font-weight:700;color:#C9A227">${new Date(c.dataCriacao).toLocaleDateString('pt-BR')}</div>
+      </div>
+    </div>
+    <div class="card" style="padding:0;overflow:hidden">
+      <div style="padding:20px 24px;border-bottom:1px solid rgba(255,255,255,0.06)">
+        <h3 style="font-family:Outfit;font-size:16px;font-weight:700;color:#f1f5f9">Clientes desta Construtora</h3>
+      </div>
+      ${clientes.length > 0 ? `
+        <table class="data-table">
+          <thead><tr><th>Cliente</th><th>Obra</th><th>Orçamento</th><th>Gasto</th><th>Status</th></tr></thead>
+          <tbody>
+            ${clientes.map(cl => {
+              const total = getTotalGasto(cl.id);
+              const pct = cl.orcamento > 0 ? Math.round((total/cl.orcamento)*100) : 0;
+              return `
+                <tr>
+                  <td>
+                    <div style="display:flex;align-items:center;gap:10px">
+                      <div style="width:32px;height:32px;background:rgba(59,130,246,0.1);border-radius:8px;display:flex;align-items:center;justify-content:center;font-weight:700;color:#60a5fa;font-size:11px">${cl.nome.split(' ').map(n=>n[0]).join('').substring(0,2)}</div>
+                      <div>
+                        <div style="font-weight:600;color:#e2e8f0;font-size:13px">${cl.nome}</div>
+                        <div style="font-size:11px;color:#64748b">${cl.email}</div>
+                      </div>
+                    </div>
+                  </td>
+                  <td style="font-size:13px">${cl.obra}</td>
+                  <td style="font-weight:600;color:#e2e8f0">${formatCurrency(cl.orcamento)}</td>
+                  <td>
+                    <div style="font-weight:600;color:#e2e8f0;font-size:13px">${formatCurrency(total)}</div>
+                    <div class="progress-bar" style="width:80px;margin-top:4px"><div class="progress-fill" style="width:${Math.min(pct,100)}%;background:${pct>90?'#f87171':pct>70?'#C9A227':'#4ade80'}"></div></div>
+                  </td>
+                  <td><span class="badge ${pct>90?'badge-red':pct>70?'badge-amber':'badge-green'}">${pct>90?'Crítico':pct>70?'Atenção':'Normal'}</span></td>
+                </tr>`;
+            }).join('')}
+          </tbody>
+        </table>
+      ` : `
+        <div style="padding:40px;text-align:center;color:#64748b;font-size:14px">
+          Nenhum cliente cadastrado ainda.
+        </div>
+      `}
+    </div>
+  `;
+  // Highlight the selected construtora in sidebar
+  document.querySelectorAll('#sidebar-construtoras-list .sidebar-link').forEach(l => {
+    l.classList.toggle('active', parseInt(l.dataset.construtoraId) === id);
+  });
+}
+
+function showAddConstrutoraModal() {
+  showModal('Cadastrar Nova Construtora', `
+    <div style="display:flex;flex-direction:column;gap:16px">
+      <div>
+        <label style="display:block;font-size:13px;font-weight:500;color:#94a3b8;margin-bottom:8px">Nome da Construtora</label>
+        <input type="text" id="modal-cnome" class="input-field" placeholder="Ex: Construtora ABC">
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+        <div>
+          <label style="display:block;font-size:13px;font-weight:500;color:#94a3b8;margin-bottom:8px">CNPJ</label>
+          <input type="text" id="modal-ccnpj" class="input-field" placeholder="00.000.000/0001-00">
+        </div>
+        <div>
+          <label style="display:block;font-size:13px;font-weight:500;color:#94a3b8;margin-bottom:8px">Telefone</label>
+          <input type="text" id="modal-ctel" class="input-field" placeholder="(00) 00000-0000">
+        </div>
+      </div>
+      <div>
+        <label style="display:block;font-size:13px;font-weight:500;color:#94a3b8;margin-bottom:8px">E-mail</label>
+        <input type="email" id="modal-cemail" class="input-field" placeholder="contato@construtora.com">
+      </div>
+    </div>
+  `, `
+    <button class="btn-secondary" onclick="closeModal()">Cancelar</button>
+    <button class="btn-primary" onclick="addConstrutora()">Cadastrar Construtora</button>
+  `);
+}
+
+function addConstrutora() {
+  const nome = document.getElementById('modal-cnome').value;
+  const cnpj = document.getElementById('modal-ccnpj').value;
+  const tel = document.getElementById('modal-ctel').value;
+  const email = document.getElementById('modal-cemail').value;
+  if(!nome || !email) { showToast('Preencha nome e e-mail','error'); return; }
+  APP.construtoras.push({ id:APP.construtoras.length+1, nome, email, telefone:tel, cnpj:cnpj||'—', status:'ativa', clientes:0, obras:0, dataCriacao:new Date().toISOString().split('T')[0], linkAtivo:true });
+  saveData(); // Salvar no localStorage
+  closeModal();
+  renderAdminConstrutorasTable();
+  renderSidebarConstrutoras();
+  showToast('Construtora cadastrada com sucesso!','success');
+}
+
+function toggleConstrutoraStatus(id) {
+  const c = APP.construtoras.find(x=>x.id===id);
+  if(c) { 
+    c.status = c.status==='ativa'?'suspensa':'ativa'; 
+    saveData(); // Salvar no localStorage
+    renderAdminConstrutorasTable(); 
+    renderSidebarConstrutoras(); 
+    showToast(`Construtora ${c.status==='ativa'?'ativada':'suspensa'}!`,'info'); 
+  }
+}
+
+function removeConstrutora(id) {
+  const c = APP.construtoras.find(x=>x.id===id);
+  showModal('Confirmar Remoção', `
+    <p style="color:#94a3b8;font-size:14px;line-height:1.7">Tem certeza que deseja remover <strong style="color:#f1f5f9">${c?c.nome:''}</strong>? Esta ação não pode ser desfeita.</p>
+  `, `
+    <button class="btn-secondary" onclick="closeModal()">Cancelar</button>
+    <button class="btn-danger" onclick="confirmRemoveConstrutora(${id})">Remover</button>
+  `);
+}
+
+function confirmRemoveConstrutora(id) {
+  APP.construtoras = APP.construtoras.filter(x=>x.id!==id);
+  saveData(); // Salvar no localStorage
+  closeModal();
+  renderAdminConstrutorasTable();
+  renderSidebarConstrutoras();
+  showToast('Construtora removida.','info');
+}
+
+function generateInviteLink() {
+  const name = document.getElementById('invite-construtora-name').value || 'Nova Construtora';
+  const code = 'CR-' + name.substring(0,3).toUpperCase() + '-' + Date.now().toString(36).toUpperCase().slice(-4) + '-' + Math.random().toString(36).substring(2,6).toUpperCase();
+  const baseUrl = window.location.origin + window.location.pathname;
+  const inviteLink = baseUrl + '?page=construtora-register&code=' + code;
+  document.getElementById('generated-link').value = inviteLink;
+  document.getElementById('generated-link-container').style.display = 'block';
+  showToast('Link de convite gerado!','success');
+}
+
+function copyInviteLink() {
+  const input = document.getElementById('generated-link');
+  input.select();
+  document.execCommand('copy');
+  showToast('Link copiado!','success');
+}
+
+function initAdminCharts() {
+  const growthEl = document.getElementById('admin-chart-growth');
+  const statusEl = document.getElementById('admin-chart-status');
+  if(!growthEl || !statusEl) return;
+  const growthChart = echarts.init(growthEl);
+  growthChart.setOption({
+    backgroundColor:'transparent',
+    tooltip:{trigger:'axis',backgroundColor:'#1A3B4C',borderColor:'rgba(255,255,255,0.1)',textStyle:{color:'#e2e8f0',fontFamily:'DM Sans'}},
+    grid:{left:'8%',right:'4%',top:'12%',bottom:'12%'},
+    xAxis:{type:'category',data:['Jan','Fev','Mar','Abr','Mai','Jun','Jul','Ago','Set','Out','Nov','Dez'],axisLine:{lineStyle:{color:'rgba(255,255,255,0.06)'}},axisLabel:{color:'#64748b',fontFamily:'DM Sans'}},
+    yAxis:{type:'value',splitLine:{lineStyle:{color:'rgba(255,255,255,0.04)'}},axisLabel:{color:'#64748b',fontFamily:'DM Sans'}},
+    series:[{
+      data:[0,0,0,0,0,0,0,0,0,0,0,0],
+      type:'line',smooth:true,symbol:'circle',symbolSize:6,
+      lineStyle:{color:'#D4AF37',width:3},
+      itemStyle:{color:'#D4AF37',borderColor:'#0F2E3D',borderWidth:2},
+      areaStyle:{color:new echarts.graphic.LinearGradient(0,0,0,1,[{offset:0,color:'rgba(245,158,11,0.25)'},{offset:1,color:'rgba(245,158,11,0)'}])}
+    }]
+  });
+  const statusChart = echarts.init(statusEl);
+  statusChart.setOption({
+    backgroundColor:'transparent',
+    tooltip:{trigger:'item',backgroundColor:'#1A3B4C',borderColor:'rgba(255,255,255,0.1)',textStyle:{color:'#e2e8f0'}},
+    graphic: [{
+      type: 'text',
+      left: 'center',
+      top: 'center',
+      style: {
+        text: 'Sem dados',
+        fontSize: 16,
+        fill: '#64748b',
+        fontFamily: 'DM Sans'
+      }
+    }],
+    series:[{
+      type:'pie',radius:['55%','80%'],center:['50%','55%'],
+      label:{show:false},
+      data:[
+        {value:1,name:'Aguardando',itemStyle:{color:'rgba(255,255,255,0.05)'}}
+      ]
+    }]
+  });
+  window.addEventListener('resize',()=>{growthChart.resize();statusChart.resize()});
+}
+
+function logout() {
+  APP.currentRole = null;
+  APP.currentUser = null;
+  showPage('landing');
+  showToast('Você saiu da plataforma.','info');
+}
+</script>
+<!-- ===== CONSTRUTORA DASHBOARD ===== -->
+<script>
+let currentConstrutoraTab = 'overview';
+let currentExpenseTab = 'materiais';
+let selectedClienteId = 1;
+
+window.renderConstrutoraDashboard = function() {
+  document.getElementById('page-construtora').innerHTML = `
+  <!-- SIDEBAR -->
+  <div class="sidebar" id="construtora-sidebar">
+    <div style="padding:24px 20px;border-bottom:1px solid rgba(255,255,255,0.06)">
+      <div style="display:flex;align-items:center;gap:10px">
+        <div style="width:36px;height:36px;background:linear-gradient(135deg,#3b82f6,#2563eb);border-radius:10px;display:flex;align-items:center;justify-content:center;font-weight:800;color:#fff;font-size:14px;font-family:Outfit">CH</div>
+        <div>
+          <div style="font-family:Outfit;font-weight:700;font-size:14px;color:#f1f5f9">Construtora Horizonte</div>
+          <div style="font-size:11px;color:#60a5fa;font-weight:500">Construtora</div>
+        </div>
+      </div>
+    </div>
+    <div style="padding:16px 0">
+      <div class="sidebar-link active" onclick="switchConstrutoraTab('overview')" data-tab="overview">
+        <span style="font-size:18px">📊</span> Visão Geral
+      </div>
+      <div class="sidebar-link" onclick="switchConstrutoraTab('clientes')" data-tab="clientes">
+        <span style="font-size:18px">👥</span> Clientes & Obras
+      </div>
+      <div class="sidebar-link" onclick="switchConstrutoraTab('gastos')" data-tab="gastos">
+        <span style="font-size:18px">💰</span> Gastos
+      </div>
+      <div class="sidebar-link" onclick="switchConstrutoraTab('midias')" data-tab="midias">
+        <span style="font-size:18px">📸</span> Fotos & Documentos
+      </div>
+      <div class="sidebar-link" onclick="switchConstrutoraTab('notificacoes')" data-tab="notificacoes">
+        <span style="font-size:18px">📱</span> Notificações
+      </div>
+    </div>
+    <div style="position:absolute;bottom:0;left:0;right:0;padding:20px;border-top:1px solid rgba(255,255,255,0.06)">
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:12px">
+        <div style="width:34px;height:34px;background:rgba(59,130,246,0.12);border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:#60a5fa">CH</div>
+        <div>
+          <div style="font-size:13px;font-weight:600;color:#e2e8f0">Construtora Horizonte</div>
+          <div style="font-size:11px;color:#64748b">contato@horizonte.com</div>
+        </div>
+      </div>
+      <button onclick="logout()" style="width:100%;padding:8px;background:rgba(239,68,68,0.08);border:1px solid rgba(239,68,68,0.15);border-radius:8px;color:#f87171;font-size:12px;cursor:pointer;font-family:DM Sans">
+        Sair do Painel
+      </button>
+    </div>
+  </div>
+
+  <!-- MAIN -->
+  <div style="padding:32px;min-height:100vh">
+    <!-- HEADER -->
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:32px">
+      <div>
+        <h1 style="font-family:Outfit;font-size:28px;font-weight:800;color:#f1f5f9">Painel da Construtora</h1>
+        <p style="font-size:14px;color:#64748b;margin-top:4px">Gerencie clientes, obras e gastos</p>
+      </div>
+      <div style="display:flex;align-items:center;gap:12px">
+        <select id="cliente-selector" class="input-field" style="width:240px;padding:10px 14px" onchange="selectedClienteId=parseInt(this.value);refreshConstrutoraContent()">
+          ${APP.clientes.filter(c=>c.construtoraId===1).map(c=>`<option value="${c.id}">${c.nome} — ${c.obra}</option>`).join('')}
+        </select>
+      </div>
+    </div>
+
+    <!-- TAB: OVERVIEW -->
+    <div id="construtora-tab-overview">
+      <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:20px;margin-bottom:32px">
+        <div class="card stat-card" style="padding:22px">
+          <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:14px">
+            <div style="width:42px;height:42px;background:rgba(245,158,11,0.1);border:1px solid rgba(245,158,11,0.15);border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:18px">💰</div>
+          </div>
+          <div id="stat-total-gasto" style="font-family:Outfit;font-size:26px;font-weight:800;color:#f1f5f9;margin-bottom:4px">R$ 0</div>
+          <div style="font-size:12px;color:#64748b">Total Gasto</div>
+        </div>
+        <div class="card stat-card" style="padding:22px">
+          <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:14px">
+            <div style="width:42px;height:42px;background:rgba(59,130,246,0.1);border:1px solid rgba(59,130,246,0.15);border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:18px">📊</div>
+          </div>
+          <div id="stat-orcamento" style="font-family:Outfit;font-size:26px;font-weight:800;color:#f1f5f9;margin-bottom:4px">R$ 0</div>
+          <div style="font-size:12px;color:#64748b">Orçamento</div>
+        </div>
+        <div class="card stat-card" style="padding:22px">
+          <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:14px">
+            <div style="width:42px;height:42px;background:rgba(34,197,94,0.1);border:1px solid rgba(34,197,94,0.15);border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:18px">📈</div>
+          </div>
+          <div id="stat-percentual" style="font-family:Outfit;font-size:26px;font-weight:800;color:#f1f5f9;margin-bottom:4px">0%</div>
+          <div style="font-size:12px;color:#64748b">Utilização do Orçamento</div>
+        </div>
+        <div class="card stat-card" style="padding:22px">
+          <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:14px">
+            <div style="width:42px;height:42px;background:rgba(168,85,247,0.1);border:1px solid rgba(168,85,247,0.15);border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:18px">📝</div>
+          </div>
+          <div id="stat-lancamentos" style="font-family:Outfit;font-size:26px;font-weight:800;color:#f1f5f9;margin-bottom:4px">0</div>
+          <div style="font-size:12px;color:#64748b">Lançamentos</div>
+        </div>
+      </div>
+
+      <!-- CHART -->
+      <div class="card" style="padding:24px;margin-bottom:24px">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px">
+          <h3 style="font-family:Outfit;font-size:16px;font-weight:700;color:#f1f5f9">Orçamento Previsto vs. Gasto Real</h3>
+        </div>
+        <div id="construtora-chart-budget" style="height:320px"></div>
+      </div>
+
+      <!-- CATEGORY TOTALS -->
+      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:20px">
+        <div class="card" style="padding:22px;border-left:3px solid #D4AF37">
+          <div style="font-size:12px;color:#D4AF37;font-weight:600;text-transform:uppercase;letter-spacing:0.06em;margin-bottom:8px">Materiais</div>
+          <div id="cat-total-material" style="font-family:Outfit;font-size:24px;font-weight:800;color:#f1f5f9">R$ 0</div>
+          <div id="cat-count-material" style="font-size:12px;color:#64748b;margin-top:4px">0 lançamentos</div>
+        </div>
+        <div class="card" style="padding:22px;border-left:3px solid #60a5fa">
+          <div style="font-size:12px;color:#60a5fa;font-weight:600;text-transform:uppercase;letter-spacing:0.06em;margin-bottom:8px">Mão de Obra</div>
+          <div id="cat-total-mao_obra" style="font-family:Outfit;font-size:24px;font-weight:800;color:#f1f5f9">R$ 0</div>
+          <div id="cat-count-mao_obra" style="font-size:12px;color:#64748b;margin-top:4px">0 lançamentos</div>
+        </div>
+        <div class="card" style="padding:22px;border-left:3px solid #4ade80">
+          <div style="font-size:12px;color:#4ade80;font-weight:600;text-transform:uppercase;letter-spacing:0.06em;margin-bottom:8px">Fretes</div>
+          <div id="cat-total-frete" style="font-family:Outfit;font-size:24px;font-weight:800;color:#f1f5f9">R$ 0</div>
+          <div id="cat-count-frete" style="font-size:12px;color:#64748b;margin-top:4px">0 lançamentos</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB: CLIENTES -->
+    <div id="construtora-tab-clientes" style="display:none">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:24px">
+        <h3 style="font-family:Outfit;font-size:18px;font-weight:700;color:#f1f5f9">Clientes Cadastrados</h3>
+        <button class="btn-primary" onclick="showAddClienteModal()" style="display:flex;align-items:center;gap:8px">
+          <span style="font-size:16px">+</span> Novo Cliente
+        </button>
+      </div>
+      <div class="card" style="padding:0;overflow:hidden">
+        <table class="data-table">
+          <thead><tr><th>Cliente</th><th>Obra</th><th>Orçamento</th><th>Gasto Atual</th><th>Status</th><th>Ações</th></tr></thead>
+          <tbody id="clientes-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- TAB: GASTOS -->
+    <div id="construtora-tab-gastos" style="display:none">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:24px">
+        <h3 style="font-family:Outfit;font-size:18px;font-weight:700;color:#f1f5f9">Registro de Gastos</h3>
+        <div style="display:flex;gap:12px">
+          <button class="btn-secondary" onclick="generatePDFReport()" style="display:flex;align-items:center;gap:8px">
+            📋 Gerar PDF
+          </button>
+          <button class="btn-primary" onclick="showAddGastoModal()" style="display:flex;align-items:center;gap:8px">
+            <span style="font-size:16px">+</span> Novo Gasto
+          </button>
+        </div>
+      </div>
+      <!-- EXPENSE TABS -->
+      <div style="display:flex;gap:8px;margin-bottom:24px">
+        <button class="tab-btn active" onclick="switchExpenseTab('materiais')" data-etype="materiais">🧱 Materiais</button>
+        <button class="tab-btn" onclick="switchExpenseTab('mao_obra')" data-etype="mao_obra">👷 Mão de Obra</button>
+        <button class="tab-btn" onclick="switchExpenseTab('fretes')" data-etype="fretes">🚛 Fretes</button>
+        <button class="tab-btn" onclick="switchExpenseTab('todos')" data-etype="todos">📋 Todos</button>
+      </div>
+      <!-- TOTAL BAR -->
+      <div id="expense-total-bar" class="card" style="padding:18px 24px;margin-bottom:20px;display:flex;justify-content:space-between;align-items:center">
+        <div style="font-size:14px;color:#94a3b8">Total da categoria:</div>
+        <div id="expense-category-total" style="font-family:Outfit;font-size:22px;font-weight:800;color:#D4AF37">R$ 0</div>
+      </div>
+      <!-- TABLE -->
+      <div class="card" style="padding:0;overflow:hidden">
+        <table class="data-table">
+          <thead><tr><th>Descrição</th><th>Fornecedor</th><th>Valor</th><th>Data</th><th>Ações</th></tr></thead>
+          <tbody id="gastos-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- TAB: MIDIAS -->
+    <div id="construtora-tab-midias" style="display:none">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:24px">
+        <h3 style="font-family:Outfit;font-size:18px;font-weight:700;color:#f1f5f9">Fotos, Vídeos e Documentos</h3>
+        <button class="btn-primary" onclick="showUploadModal()" style="display:flex;align-items:center;gap:8px">
+          <span style="font-size:16px">+</span> Upload
+        </button>
+      </div>
+      <div style="display:flex;gap:8px;margin-bottom:24px">
+        <button class="tab-btn active" onclick="filterMidias('todos')" data-mtype="todos">Todos</button>
+        <button class="tab-btn" onclick="filterMidias('foto')" data-mtype="foto">📸 Fotos</button>
+        <button class="tab-btn" onclick="filterMidias('video')" data-mtype="video">🎬 Vídeos</button>
+        <button class="tab-btn" onclick="filterMidias('nota_fiscal')" data-mtype="nota_fiscal">📄 Notas Fiscais</button>
+      </div>
+      <div id="midias-grid" style="display:grid;grid-template-columns:repeat(4,1fr);gap:16px"></div>
+    </div>
+
+    <!-- TAB: NOTIFICACOES -->
+    <div id="construtora-tab-notificacoes" style="display:none">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:24px">
+        <h3 style="font-family:Outfit;font-size:18px;font-weight:700;color:#f1f5f9">Notificações WhatsApp</h3>
+      </div>
+      <div id="notif-list"></div>
+    </div>
+  </div>`;
+  renderClientesTable();
+  renderGastosTable();
+  renderMidiasGrid();
+  renderNotifList();
+  updateConstrutoraStats();
+}
+
+function switchConstrutoraTab(tab) {
+  currentConstrutoraTab = tab;
+  ['overview','clientes','gastos','midias','notificacoes'].forEach(t => {
+    const el = document.getElementById('construtora-tab-'+t);
+    if(el) el.style.display = t===tab ? 'block' : 'none';
+  });
+  document.querySelectorAll('#construtora-sidebar .sidebar-link').forEach(l => {
+    l.classList.toggle('active', l.dataset.tab === tab);
+  });
+  if(tab==='overview') initConstrutoraCharts();
+}
+
+function updateConstrutoraStats() {
+  const cid = selectedClienteId;
+  const cliente = getCliente(cid);
+  if(!cliente) return;
+  const total = getTotalGasto(cid);
+  const orc = cliente.orcamento;
+  const pct = orc > 0 ? Math.round((total/orc)*100) : 0;
+  const count = getGastosByCliente(cid).length;
+  document.getElementById('stat-total-gasto').textContent = formatCurrency(total);
+  document.getElementById('stat-orcamento').textContent = formatCurrency(orc);
+  document.getElementById('stat-percentual').textContent = pct + '%';
+  document.getElementById('stat-percentual').style.color = pct > 90 ? '#f87171' : pct > 70 ? '#C9A227' : '#4ade80';
+  document.getElementById('stat-lancamentos').textContent = count;
+  ['material','mao_obra','frete'].forEach(t => {
+    const tEl = document.getElementById('cat-total-'+t);
+    const cEl = document.getElementById('cat-count-'+t);
+    if(tEl) tEl.textContent = formatCurrency(getTotalByTipo(cid, t));
+    if(cEl) cEl.textContent = APP.gastos.filter(g=>g.clienteId===cid&&g.tipo===t).length + ' lançamentos';
+  });
+}
+
+function refreshConstrutoraContent() {
+  updateConstrutoraStats();
+  renderGastosTable();
+  renderMidiasGrid();
+  initConstrutoraCharts();
+}
+
+window.renderClientesTable = function() {
+  const tbody = document.getElementById('clientes-tbody');
+  if(!tbody) return;
+  const clientes = APP.clientes.filter(c=>c.construtoraId===1);
+  tbody.innerHTML = clientes.map(c => {
+    const total = getTotalGasto(c.id);
+    const pct = c.orcamento > 0 ? Math.round((total/c.orcamento)*100) : 0;
+    return `
+    <tr>
+      <td>
+        <div style="display:flex;align-items:center;gap:12px">
+          <div style="width:36px;height:36px;background:rgba(59,130,246,0.1);border-radius:10px;display:flex;align-items:center;justify-content:center;font-weight:700;color:#60a5fa;font-size:13px">${c.nome.split(' ').map(n=>n[0]).join('').substring(0,2)}</div>
+          <div>
+            <div style="font-weight:600;color:#e2e8f0">${c.nome}</div>
+            <div style="font-size:12px;color:#64748b">${c.email}</div>
+          </div>
+        </div>
+      </td>
+      <td style="font-size:13px">${c.obra}</td>
+      <td style="font-weight:600;color:#e2e8f0">${formatCurrency(c.orcamento)}</td>
+      <td>
+        <div style="font-weight:600;color:#e2e8f0">${formatCurrency(total)}</div>
+        <div class="progress-bar" style="width:100px;margin-top:4px"><div class="progress-fill" style="width:${Math.min(pct,100)}%;background:${pct>90?'#f87171':pct>70?'#C9A227':'#4ade80'}"></div></div>
+      </td>
+      <td><span class="badge ${pct>90?'badge-red':pct>70?'badge-amber':'badge-green'}">${pct>90?'Crítico':pct>70?'Atenção':'Normal'}</span></td>
+      <td>
+        <div style="display:flex;gap:6px">
+          <button onclick="openClienteDetail(${c.id})" style="padding:6px 12px;background:rgba(245,158,11,0.1);border:1px solid rgba(245,158,11,0.2);border-radius:8px;color:#C9A227;font-size:11px;cursor:pointer;font-weight:600">Ver Detalhes</button>
+          <button onclick="sendInviteToClient(${c.id})" style="padding:6px 12px;background:rgba(59,130,246,0.1);border:1px solid rgba(59,130,246,0.2);border-radius:8px;color:#60a5fa;font-size:11px;cursor:pointer">Convite</button>
+          <button onclick="showToast('Cliente removido','info')" class="btn-danger" style="padding:6px 12px;font-size:11px">Remover</button>
+        </div>
+      </td>
+    </tr>`;
+  }).join('');
+}
+
+function openClienteDetail(clienteId) {
+  const cliente = getCliente(clienteId);
+  if(!cliente) return;
+  
+  selectedClienteId = clienteId;
+  
+  // Create modal with full client detail panel
+  showModal(`
+    <div style="display:flex;align-items:center;gap:12px;margin-bottom:20px">
+      <div style="width:48px;height:48px;background:rgba(59,130,246,0.1);border-radius:12px;display:flex;align-items:center;justify-content:center;font-weight:700;color:#60a5fa;font-size:18px">${cliente.nome.split(' ').map(n=>n[0]).join('').substring(0,2)}</div>
+      <div>
+        <h2 style="font-family:Outfit;font-size:20px;font-weight:700;color:#f1f5f9;margin:0">${cliente.nome}</h2>
+        <p style="font-size:13px;color:#94a3b8;margin:0">${cliente.obra}</p>
+      </div>
+    </div>
+  `, `
+    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:24px">
+      <div style="background:rgba(255,255,255,0.03);border-radius:12px;padding:16px;text-align:center">
+        <div style="font-size:11px;color:#64748b;margin-bottom:4px">Orçamento</div>
+        <div style="font-family:Outfit;font-size:18px;font-weight:700;color:#f1f5f9">${formatCurrency(cliente.orcamento)}</div>
+      </div>
+      <div style="background:rgba(255,255,255,0.03);border-radius:12px;padding:16px;text-align:center">
+        <div style="font-size:11px;color:#64748b;margin-bottom:4px">Gasto Total</div>
+        <div style="font-family:Outfit;font-size:18px;font-weight:700;color:#D4AF37">${formatCurrency(getTotalGasto(clienteId))}</div>
+      </div>
+      <div style="background:rgba(255,255,255,0.03);border-radius:12px;padding:16px;text-align:center">
+        <div style="font-size:11px;color:#64748b;margin-bottom:4px">Disponível</div>
+        <div style="font-family:Outfit;font-size:18px;font-weight:700;color:#4ade80">${formatCurrency(cliente.orcamento - getTotalGasto(clienteId))}</div>
+      </div>
+    </div>
+    
+    <div style="margin-bottom:20px">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+        <span style="font-size:14px;color:#94a3b8">Progresso do Orçamento</span>
+        <span style="font-size:14px;font-weight:600;color:#D4AF37">${cliente.orcamento > 0 ? Math.round((getTotalGasto(clienteId)/cliente.orcamento)*100) : 0}%</span>
+      </div>
+      <div class="progress-bar" style="height:10px">
+        <div class="progress-fill" style="width:${Math.min(cliente.orcamento > 0 ? (getTotalGasto(clienteId)/cliente.orcamento)*100 : 0, 100)}%;background:linear-gradient(90deg,#D4AF37,#C9A227)"></div>
+      </div>
+    </div>
+    
+    <div style="border-top:1px solid rgba(255,255,255,0.06);padding-top:20px">
+      <h3 style="font-family:Outfit;font-size:16px;font-weight:700;color:#f1f5f9;margin-bottom:16px">Registrar Novo Gasto</h3>
+      
+      <div style="display:flex;gap:8px;margin-bottom:16px">
+        <button class="tab-btn active" onclick="switchClientExpenseCategory('material', ${clienteId})" data-catetype="material">🧱 Materiais</button>
+        <button class="tab-btn" onclick="switchClientExpenseCategory('mao_obra', ${clienteId})" data-catetype="mao_obra">👷 Mão de Obra</button>
+        <button class="tab-btn" onclick="switchClientExpenseCategory('frete', ${clienteId})" data-catetype="frete">🚛 Fretes</button>
+      </div>
+      
+      <div id="client-expense-form-${clienteId}">
+        <div style="display:flex;flex-direction:column;gap:12px">
+          <div>
+            <label style="display:block;font-size:13px;font-weight:500;color:#94a3b8;margin-bottom:6px">Descrição</label>
+            <input type="text" id="expense-desc-${clienteId}" class="input-field" placeholder="Ex: Cimento CPI-V 50kg">
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px">
+            <div>
+              <label style="display:block;font-size:13px;font-weight:500;color:#94a3b8;margin-bottom:6px">Quantidade</label>
+              <input type="number" id="expense-qty-${clienteId}" class="input-field" placeholder="30" step="1" min="0" oninput="calculateExpenseTotal(${clienteId})">
+            </div>
+            <div>
+              <label style="display:block;font-size:13px;font-weight:500;color:#94a3b8;margin-bottom:6px">Valor Unitário (R$)</label>
+              <input type="number" id="expense-unit-${clienteId}" class="input-field" placeholder="38.00" step="0.01" min="0" oninput="calculateExpenseTotal(${clienteId})">
+            </div>
+            <div>
+              <label style="display:block;font-size:13px;font-weight:500;color:#94a3b8;margin-bottom:6px">Frete (R$)</label>
+              <input type="number" id="expense-frete-${clienteId}" class="input-field" placeholder="0.00" step="0.01" min="0" oninput="calculateExpenseTotal(${clienteId})">
+            </div>
+          </div>
+          <div style="background:rgba(245,158,11,0.08);border:1px solid rgba(245,158,11,0.2);border-radius:10px;padding:14px;display:flex;justify-content:space-between;align-items:center">
+            <span style="font-size:14px;font-weight:600;color:#C9A227">Total:</span>
+            <span id="expense-total-${clienteId}" style="font-family:Outfit;font-size:20px;font-weight:800;color:#D4AF37">R$ 0,00</span>
+          </div>
+          <div>
+            <label style="display:block;font-size:13px;font-weight:500;color:#94a3b8;margin-bottom:6px">Fornecedor</label>
+            <input type="text" id="expense-supplier-${clienteId}" class="input-field" placeholder="Nome do fornecedor">
+          </div>
+          <button class="btn-primary" style="width:100%" onclick="addClientExpense(${clienteId})">
+            Registrar Gasto
+          </button>
+        </div>
+      </div>
+    </div>
+    
+    <div style="border-top:1px solid rgba(255,255,255,0.06);padding-top:20px;margin-top:20px">
+      <h3 style="font-family:Outfit;font-size:16px;font-weight:700;color:#f1f5f9;margin-bottom:16px">Gastos Registrados</h3>
+      <div id="client-expenses-list-${clienteId}" style="max-height:300px;overflow-y:auto">
+        ${renderClientExpensesList(clienteId)}
+      </div>
+    </div>
+  `, `
+    <button class="btn-secondary" onclick="closeModal()">Fechar</button>
+  `);
+  
+  // Store current category
+  window.currentClientExpenseCategory = 'material';
+}
+
+let currentClientExpenseCategory = 'material';
+
+function switchClientExpenseCategory(category, clienteId) {
+  currentClientExpenseCategory = category;
+  document.querySelectorAll('[data-catetype]').forEach(b => b.classList.toggle('active', b.dataset.catetype === category));
+  
+  const placeholders = {
+    material: { desc: 'Ex: Cimento CPI-V 50kg', qty: '30', unit: '38.00', supplier: 'Ex: Votorantim' },
+    mao_obra: { desc: 'Ex: Pedreiro', qty: '2', unit: '250.00', supplier: 'Ex: João Silva' },
+    frete: { desc: 'Ex: Entrega de materiais', qty: '1', unit: '150.00', supplier: 'Ex: TransLog' }
+  };
+  
+  document.getElementById(`expense-desc-${clienteId}`).placeholder = placeholders[category].desc;
+  document.getElementById(`expense-qty-${clienteId}`).placeholder = placeholders[category].qty;
+  document.getElementById(`expense-unit-${clienteId}`).placeholder = placeholders[category].unit;
+  document.getElementById(`expense-supplier-${clienteId}`).placeholder = placeholders[category].supplier;
+  
+  // Reset quantity fields
+  const qtyField = document.getElementById(`expense-qty-${clienteId}`);
+  const unitField = document.getElementById(`expense-unit-${clienteId}`);
+  const freteField = document.getElementById(`expense-frete-${clienteId}`);
+  
+  qtyField.value = '';
+  unitField.value = '';
+  freteField.value = '';
+  calculateExpenseTotal(clienteId);
+}
+
+function calculateExpenseTotal(clienteId) {
+  const qty = parseFloat(document.getElementById(`expense-qty-${clienteId}`).value) || 0;
+  const unit = parseFloat(document.getElementById(`expense-unit-${clienteId}`).value) || 0;
+  const frete = parseFloat(document.getElementById(`expense-frete-${clienteId}`).value) || 0;
+  const total = (qty * unit) + frete;
+  document.getElementById(`expense-total-${clienteId}`).textContent = formatCurrency(total);
+}
+
+function addClientExpense(clienteId) {
+  const desc = document.getElementById(`expense-desc-${clienteId}`).value;
+  const qty = parseFloat(document.getElementById(`expense-qty-${clienteId}`).value) || 0;
+  const unit = parseFloat(document.getElementById(`expense-unit-${clienteId}`).value) || 0;
+  const frete = parseFloat(document.getElementById(`expense-frete-${clienteId}`).value) || 0;
+  const supplier = document.getElementById(`expense-supplier-${clienteId}`).value;
+  
+  const total = (qty * unit) + frete;
+  
+  if(!desc || total <= 0) {
+    showToast('Preencha descrição e valores válidos', 'error');
+    return;
+  }
+  
+  const newExpense = {
+    id: APP.gastos.length + 1,
+    clienteId: clienteId,
+    tipo: currentClientExpenseCategory,
+    descricao: desc,
+    quantidade: qty,
+    valorUnitario: unit,
+    frete: frete,
+    valor: total,
+    fornecedor: supplier || '—',
+    data: new Date().toISOString().split('T')[0]
+  };
+  
+  APP.gastos.push(newExpense);
+  
+  // Add notification
+  const cliente = getCliente(clienteId);
+  if(cliente) {
+    const categoryLabel = currentClientExpenseCategory === 'material' ? 'Material' : currentClientExpenseCategory === 'mao_obra' ? 'Mão de Obra' : 'Frete';
+    APP.notificacoes.unshift({
+      id: Date.now(),
+      cliente: cliente.nome,
+      msg: `${categoryLabel} registrado — ${desc} — ${qty}x ${formatCurrency(unit)} + frete ${formatCurrency(frete)} = ${formatCurrency(total)}`,
+      data: new Date().toLocaleString('pt-BR'),
+      status: 'enviada'
+    });
+  }
+  
+  // Clear form
+  document.getElementById(`expense-desc-${clienteId}`).value = '';
+  document.getElementById(`expense-qty-${clienteId}`).value = '';
+  document.getElementById(`expense-unit-${clienteId}`).value = '';
+  document.getElementById(`expense-frete-${clienteId}`).value = '';
+  document.getElementById(`expense-supplier-${clienteId}`).value = '';
+  document.getElementById(`expense-total-${clienteId}`).textContent = formatCurrency(0);
+  
+  // Update list
+  document.getElementById(`client-expenses-list-${clienteId}`).innerHTML = renderClientExpensesList(clienteId);
+  
+  // Update stats in modal
+  const totalGasto = getTotalGasto(clienteId);
+  const orc = cliente.orcamento;
+  const pct = orc > 0 ? Math.round((totalGasto/orc)*100) : 0;
+  
+  // Refresh modal content
+  closeModal();
+  openClienteDetail(clienteId);
+  
+  showToast(`Gasto registrado! ${cliente ? cliente.nome : 'Cliente'} notificado(a) via WhatsApp.`, 'success');
+}
+
+window.renderClientExpensesList = function(clienteId) {
+  const gastos = getGastosByCliente(clienteId);
+  if(gastos.length === 0) {
+    return '<div style="text-align:center;padding:20px;color:#64748b;font-size:13px">Nenhum gasto registrado ainda.</div>';
+  }
+  
+  const tipoLabels = { material: '🧱 Material', mao_obra: '👷 Mão de Obra', frete: '🚛 Frete' };
+  const tipoColors = { material: '#D4AF37', mao_obra: '#60a5fa', frete: '#4ade80' };
+  
+  return gastos.map(g => {
+    const hasDetails = g.quantidade !== undefined && g.valorUnitario !== undefined;
+    const detailText = hasDetails 
+      ? `${g.quantidade}x ${formatCurrency(g.valorUnitario)}${g.frete > 0 ? ' + frete ' + formatCurrency(g.frete) : ''} = ${formatCurrency(g.valor)}`
+      : formatCurrency(g.valor);
+    
+    return `
+      <div style="display:flex;align-items:center;justify-content:space-between;padding:12px;background:rgba(255,255,255,0.02);border-radius:10px;margin-bottom:8px;border:1px solid rgba(255,255,255,0.04)">
+        <div style="flex:1">
+          <div style="font-size:13px;font-weight:600;color:#e2e8f0;margin-bottom:4px">${g.descricao}</div>
+          <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+            <span class="badge" style="background:${tipoColors[g.tipo]}15;color:${tipoColors[g.tipo]};border:1px solid ${tipoColors[g.tipo]}25;font-size:10px">${tipoLabels[g.tipo]}</span>
+            ${hasDetails ? `<span style="font-size:11px;color:#94a3b8;font-family:monospace">${detailText}</span>` : ''}
+            <span style="font-size:11px;color:#64748b">${g.fornecedor}</span>
+            <span style="font-size:11px;color:#64748b">• ${new Date(g.data).toLocaleDateString('pt-BR')}</span>
+          </div>
+        </div>
+        <div style="display:flex;align-items:center;gap:12px">
+          <div style="font-family:Outfit;font-size:16px;font-weight:700;color:#f1f5f9">${formatCurrency(g.valor)}</div>
+          <button onclick="removeExpense(${g.id}, ${clienteId})" class="btn-danger" style="padding:4px 10px;font-size:11px">Remover</button>
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+function removeExpense(expenseId, clienteId) {
+  APP.gastos = APP.gastos.filter(g => g.id !== expenseId);
+  
+  // Refresh modal
+  closeModal();
+  openClienteDetail(clienteId);
+  
+  showToast('Gasto removido.', 'info');
+}
+
+function switchExpenseTab(tab) {
+  currentExpenseTab = tab;
+  document.querySelectorAll('[data-etype]').forEach(b => b.classList.toggle('active', b.dataset.etype===tab));
+  renderGastosTable();
+}
+
+window.renderGastosTable = function() {
+  const tbody = document.getElementById('gastos-tbody');
+  if(!tbody) return;
+  const cid = selectedClienteId;
+  let gastos = getGastosByCliente(cid);
+  const typeMap = {materiais:'material',mao_obra:'mao_obra',fretes:'frete'};
+  if(currentExpenseTab !== 'todos') {
+    gastos = gastos.filter(g => g.tipo === typeMap[currentExpenseTab]);
+  }
+  const total = gastos.reduce((s,g)=>s+g.valor,0);
+  const totalEl = document.getElementById('expense-category-total');
+  if(totalEl) totalEl.textContent = formatCurrency(total);
+  const tipoLabels = {material:'🧱 Material',mao_obra:'👷 Mão de Obra',frete:'🚛 Frete'};
+  const tipoColors = {material:'#D4AF37',mao_obra:'#60a5fa',frete:'#4ade80'};
+  tbody.innerHTML = gastos.map(g => {
+    const hasDetails = g.quantidade !== undefined && g.valorUnitario !== undefined;
+    const detailLine = hasDetails 
+      ? `<div style="font-size:11px;color:#94a3b8;font-family:monospace;margin-top:4px">${g.quantidade}x ${formatCurrency(g.valorUnitario)}${g.frete > 0 ? ' + frete ' + formatCurrency(g.frete) : ''} = ${formatCurrency(g.valor)}</div>`
+      : '';
+    return `
+      <tr>
+        <td>
+          <div style="font-weight:500;color:#e2e8f0">${g.descricao}</div>
+          <span class="badge" style="background:${tipoColors[g.tipo]}15;color:${tipoColors[g.tipo]};border:1px solid ${tipoColors[g.tipo]}25;margin-top:4px;font-size:10px">${tipoLabels[g.tipo]}</span>
+          ${detailLine}
+        </td>
+        <td style="font-size:13px">${g.fornecedor}</td>
+        <td style="font-weight:700;color:#f1f5f9;font-family:Outfit">${formatCurrency(g.valor)}</td>
+        <td style="font-size:13px;color:#94a3b8">${new Date(g.data).toLocaleDateString('pt-BR')}</td>
+        <td>
+          <button onclick="removeGasto(${g.id})" class="btn-danger" style="padding:5px 12px;font-size:11px">Remover</button>
+        </td>
+      </tr>
+    `;
+  }).join('');
+}
+
+window.renderMidiasGrid = function() {
+  const grid = document.getElementById('midias-grid');
+  if(!grid) return;
+  const midias = APP.midias.filter(m => m.clienteId === selectedClienteId);
+  const typeIcons = {foto:'📸',video:'🎬',nota_fiscal:'📄'};
+  const typeLabels = {foto:'Foto',video:'Vídeo',nota_fiscal:'Nota Fiscal'};
+  const typeBgs = {foto:'rgba(245,158,11,0.08)',video:'rgba(168,85,247,0.08)',nota_fiscal:'rgba(59,130,246,0.08)'};
+  grid.innerHTML = midias.map(m => `
+    <div class="card" style="padding:0;overflow:hidden;cursor:pointer" onclick="showToast('Visualizando: ${m.nome}','info')">
+      <div style="height:160px;background:${typeBgs[m.tipo]};display:flex;align-items:center;justify-content:center;font-size:48px">${typeIcons[m.tipo]}</div>
+      <div style="padding:14px">
+        <div style="font-size:13px;font-weight:600;color:#e2e8f0;margin-bottom:4px">${m.nome}</div>
+        <div style="display:flex;justify-content:space-between;align-items:center">
+          <span style="font-size:11px;color:#64748b">${new Date(m.data).toLocaleDateString('pt-BR')}</span>
+          <span class="badge" style="background:${typeBgs[m.tipo]};font-size:10px">${typeLabels[m.tipo]}</span>
+        </div>
+      </div>
+    </div>
+  `).join('');
+}
+
+function filterMidias(type) {
+  document.querySelectorAll('[data-mtype]').forEach(b => b.classList.toggle('active', b.dataset.mtype===type));
+  const grid = document.getElementById('midias-grid');
+  if(!grid) return;
+  let midias = APP.midias.filter(m => m.clienteId === selectedClienteId);
+  if(type !== 'todos') midias = midias.filter(m => m.tipo === type);
+  // Re-render with filtered
+  const typeIcons = {foto:'📸',video:'🎬',nota_fiscal:'📄'};
+  const typeLabels = {foto:'Foto',video:'Vídeo',nota_fiscal:'Nota Fiscal'};
+  const typeBgs = {foto:'rgba(245,158,11,0.08)',video:'rgba(168,85,247,0.08)',nota_fiscal:'rgba(59,130,246,0.08)'};
+  grid.innerHTML = midias.map(m => `
+    <div class="card" style="padding:0;overflow:hidden;cursor:pointer" onclick="showToast('Visualizando: ${m.nome}','info')">
+      <div style="height:160px;background:${typeBgs[m.tipo]};display:flex;align-items:center;justify-content:center;font-size:48px">${typeIcons[m.tipo]}</div>
+      <div style="padding:14px">
+        <div style="font-size:13px;font-weight:600;color:#e2e8f0;margin-bottom:4px">${m.nome}</div>
+        <div style="display:flex;justify-content:space-between;align-items:center">
+          <span style="font-size:11px;color:#64748b">${new Date(m.data).toLocaleDateString('pt-BR')}</span>
+          <span class="badge" style="background:${typeBgs[m.tipo]};font-size:10px">${typeLabels[m.tipo]}</span>
+        </div>
+      </div>
+    </div>
+  `).join('');
+}
+
+window.renderNotifList = function() {
+  const list = document.getElementById('notif-list');
+  if(!list) return;
+  const notifs = APP.notificacoes.length > 0 ? APP.notificacoes : [
+    {id:1,cliente:'João Silva',msg:'Compra de Cimento CPI-V registrada — R$ 12.400,00',data:'2024-11-15 14:32',status:'enviada'},
+    {id:2,cliente:'João Silva',msg:'Pagamento mão de obra — Pedreiro Semana 46 — R$ 3.200,00',data:'2024-11-16 09:15',status:'enviada'},
+    {id:3,cliente:'Maria Santos',msg:'Porcelanato 60x60 comprado — R$ 18.000,00',data:'2024-11-10 11:40',status:'enviada'},
+  ];
+  list.innerHTML = notifs.map(n => `
+    <div class="card" style="padding:18px 22px;margin-bottom:12px;display:flex;align-items:center;gap:16px">
+      <div style="width:42px;height:42px;background:rgba(34,197,94,0.1);border:1px solid rgba(34,197,94,0.15);border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:20px">📱</div>
+      <div style="flex:1">
+        <div style="font-size:14px;font-weight:600;color:#e2e8f0;margin-bottom:2px">${n.cliente}</div>
+        <div style="font-size:13px;color:#94a3b8">${n.msg}</div>
+      </div>
+      <div style="text-align:right">
+        <span class="badge badge-green">Enviada</span>
+        <div style="font-size:11px;color:#64748b;margin-top:4px">${n.data}</div>
+      </div>
+    </div>
+  `).join('');
+}
+
+function showAddClienteModal() {
+  showModal('Cadastrar Novo Cliente', `
+    <div style="display:flex;flex-direction:column;gap:16px">
+      <div>
+        <label style="display:block;font-size:13px;font-weight:500;color:#94a3b8;margin-bottom:8px">Nome do Cliente</label>
+        <input type="text" id="modal-cliente-nome" class="input-field" placeholder="Nome completo">
+      </div>
+      <div>
+        <label style="display:block;font-size:13px;font-weight:500;color:#94a3b8;margin-bottom:8px">E-mail</label>
+        <input type="email" id="modal-cliente-email" class="input-field" placeholder="cliente@email.com">
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+        <div>
+          <label style="display:block;font-size:13px;font-weight:500;color:#94a3b8;margin-bottom:8px">Telefone (WhatsApp)</label>
+          <input type="text" id="modal-cliente-tel" class="input-field" placeholder="(00) 00000-0000">
+        </div>
+        <div>
+          <label style="display:block;font-size:13px;font-weight:500;color:#94a3b8;margin-bottom:8px">Orçamento (R$)</label>
+          <input type="number" id="modal-cliente-orc" class="input-field" placeholder="350000">
+        </div>
+      </div>
+      <div>
+        <label style="display:block;font-size:13px;font-weight:500;color:#94a3b8;margin-bottom:8px">Nome da Obra</label>
+        <input type="text" id="modal-cliente-obra" class="input-field" placeholder="Ex: Residencial Aurora - Apt 302">
+      </div>
+    </div>
+  `, `
+    <button class="btn-secondary" onclick="closeModal()">Cancelar</button>
+    <button class="btn-primary" onclick="addCliente()">Cadastrar Cliente</button>
+  `);
+}
+
+function addCliente() {
+  const nome = document.getElementById('modal-cliente-nome').value;
+  const email = document.getElementById('modal-cliente-email').value;
+  const tel = document.getElementById('modal-cliente-tel').value;
+  const orc = parseFloat(document.getElementById('modal-cliente-orc').value) || 0;
+  const obra = document.getElementById('modal-cliente-obra').value;
+  if(!nome || !email) { showToast('Preencha nome e e-mail','error'); return; }
+  APP.clientes.push({ id:APP.clientes.length+1, nome, email, telefone:tel, construtoraId:1, obra:obra||'Obra em andamento', orcamento:orc });
+  saveData(); // Salvar no localStorage
+  closeModal();
+  renderClientesTable();
+  // Update selector
+  const sel = document.getElementById('cliente-selector');
+  if(sel) { const opt = document.createElement('option'); opt.value=APP.clientes.length; opt.textContent=nome+' — '+(obra||'Obra'); sel.appendChild(opt); }
+  showToast('Cliente cadastrado! Link de convite gerado.','success');
+}
+
+function sendInviteToClient(id) {
+  const c = getCliente(id);
+  const code = 'CLIENTE-' + c.id + '-' + Date.now().toString(36).toUpperCase().slice(-4);
+  const baseUrl = window.location.origin + window.location.pathname;
+  const link = baseUrl + '?page=client-register&code=' + code + '&clienteId=' + c.id;
+  showModal('Link de Convite do Cliente', `
+    <p style="color:#94a3b8;font-size:14px;margin-bottom:16px">Envie este link para <strong style="color:#f1f5f9">${c.nome}</strong> se cadastrar e acompanhar a obra:</p>
+    <div style="display:flex;gap:8px">
+      <input type="text" value="${link}" class="input-field" readonly style="font-size:12px;color:#60a5fa">
+      <button onclick="copyToClipboard('${link}')" style="padding:8px 16px;background:rgba(59,130,246,0.12);border:1px solid rgba(59,130,246,0.2);border-radius:10px;color:#60a5fa;cursor:pointer;font-size:13px;white-space:nowrap">Copiar</button>
+    </div>
+    <p style="color:#475569;font-size:12px;margin-top:12px">O cliente terá acesso apenas para visualizar a própria obra.</p>
+  `, `<button class="btn-primary" onclick="closeModal()">Fechar</button>`);
+}
+
+function copyToClipboard(text) {
+  navigator.clipboard.writeText(text).then(() => {
+    showToast('Link copiado!','success');
+  }).catch(() => {
+    showToast('Erro ao copiar','error');
+  });
+}
+
+function showAddGastoModal() {
+  showModal('Registrar Novo Gasto', `
+    <div style="display:flex;flex-direction:column;gap:16px">
+      <div>
+        <label style="display:block;font-size:13px;font-weight:500;color:#94a3b8;margin-bottom:8px">Categoria</label>
+        <select id="modal-gasto-tipo" class="input-field" onchange="updateGastoModalFields()">
+          <option value="material">🧱 Material</option>
+          <option value="mao_obra">👷 Mão de Obra</option>
+          <option value="frete">🚛 Frete</option>
+        </select>
+      </div>
+      <div>
+        <label style="display:block;font-size:13px;font-weight:500;color:#94a3b8;margin-bottom:8px">Descrição</label>
+        <input type="text" id="modal-gasto-desc" class="input-field" placeholder="Ex: Cimento CPI-V 50kg">
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px">
+        <div>
+          <label style="display:block;font-size:13px;font-weight:500;color:#94a3b8;margin-bottom:8px">Quantidade</label>
+          <input type="number" id="modal-gasto-qty" class="input-field" placeholder="30" step="1" min="0" oninput="calculateGastoModalTotal()">
+        </div>
+        <div>
+          <label style="display:block;font-size:13px;font-weight:500;color:#94a3b8;margin-bottom:8px">Valor Unitário (R$)</label>
+          <input type="number" id="modal-gasto-unit" class="input-field" placeholder="38.00" step="0.01" min="0" oninput="calculateGastoModalTotal()">
+        </div>
+        <div>
+          <label style="display:block;font-size:13px;font-weight:500;color:#94a3b8;margin-bottom:8px">Frete (R$)</label>
+          <input type="number" id="modal-gasto-frete" class="input-field" placeholder="0.00" step="0.01" min="0" oninput="calculateGastoModalTotal()">
+        </div>
+      </div>
+      <div style="background:rgba(245,158,11,0.08);border:1px solid rgba(245,158,11,0.2);border-radius:10px;padding:14px;display:flex;justify-content:space-between;align-items:center">
+        <span style="font-size:14px;font-weight:600;color:#C9A227">Total:</span>
+        <span id="modal-gasto-total" style="font-family:Outfit;font-size:20px;font-weight:800;color:#D4AF37">R$ 0,00</span>
+      </div>
+      <div>
+        <label style="display:block;font-size:13px;font-weight:500;color:#94a3b8;margin-bottom:8px">Fornecedor</label>
+        <input type="text" id="modal-gasto-forn" class="input-field" placeholder="Nome do fornecedor">
+      </div>
+      <div>
+        <label style="display:block;font-size:13px;font-weight:500;color:#94a3b8;margin-bottom:8px">Data</label>
+        <input type="date" id="modal-gasto-data" class="input-field" value="${new Date().toISOString().split('T')[0]}">
+      </div>
+      <div style="padding:12px;background:rgba(34,197,94,0.06);border:1px solid rgba(34,197,94,0.1);border-radius:10px;display:flex;align-items:center;gap:10px">
+        <span style="font-size:18px">📱</span>
+        <span style="font-size:13px;color:#bbf7d0">O cliente será notificado via WhatsApp automaticamente.</span>
+      </div>
+    </div>
+  `, `
+    <button class="btn-secondary" onclick="closeModal()">Cancelar</button>
+    <button class="btn-primary" onclick="addGasto()">Registrar Gasto</button>
+  `);
+  updateGastoModalFields();
+}
+
+function updateGastoModalFields() {
+  const tipo = document.getElementById('modal-gasto-tipo').value;
+  
+  const placeholders = {
+    material: { desc: 'Ex: Cimento CPI-V 50kg', qty: '30', unit: '38.00', supplier: 'Ex: Votorantim' },
+    mao_obra: { desc: 'Ex: Pedreiro', qty: '2', unit: '250.00', supplier: 'Ex: João Silva' },
+    frete: { desc: 'Ex: Entrega de materiais', qty: '1', unit: '150.00', supplier: 'Ex: TransLog' }
+  };
+  
+  document.getElementById('modal-gasto-desc').placeholder = placeholders[tipo].desc;
+  document.getElementById('modal-gasto-qty').placeholder = placeholders[tipo].qty;
+  document.getElementById('modal-gasto-unit').placeholder = placeholders[tipo].unit;
+  document.getElementById('modal-gasto-forn').placeholder = placeholders[tipo].supplier;
+  
+  document.getElementById('modal-gasto-qty').value = '';
+  document.getElementById('modal-gasto-unit').value = '';
+  document.getElementById('modal-gasto-frete').value = '';
+  calculateGastoModalTotal();
+}
+
+function calculateGastoModalTotal() {
+  const qty = parseFloat(document.getElementById('modal-gasto-qty').value) || 0;
+  const unit = parseFloat(document.getElementById('modal-gasto-unit').value) || 0;
+  const frete = parseFloat(document.getElementById('modal-gasto-frete').value) || 0;
+  const total = (qty * unit) + frete;
+  document.getElementById('modal-gasto-total').textContent = formatCurrency(total);
+}
+
+function addGasto() {
+  const tipo = document.getElementById('modal-gasto-tipo').value;
+  const desc = document.getElementById('modal-gasto-desc').value;
+  const qty = parseFloat(document.getElementById('modal-gasto-qty').value) || 0;
+  const unit = parseFloat(document.getElementById('modal-gasto-unit').value) || 0;
+  const frete = parseFloat(document.getElementById('modal-gasto-frete').value) || 0;
+  const forn = document.getElementById('modal-gasto-forn').value;
+  const data = document.getElementById('modal-gasto-data').value;
+  
+  const total = (qty * unit) + frete;
+  
+  if(!desc || total <= 0) { showToast('Preencha descrição e valores válidos','error'); return; }
+  
+  APP.gastos.push({ 
+    id:APP.gastos.length+1, 
+    clienteId:selectedClienteId, 
+    tipo, 
+    descricao:desc, 
+    quantidade:qty,
+    valorUnitario:unit,
+    frete:frete,
+    valor:total, 
+    data, 
+    fornecedor:forn||'—' 
+  });
+  
+  saveData(); // Salvar no localStorage
+  
+  // Add notification
+  const cliente = getCliente(selectedClienteId);
+  const categoryLabel = tipo==='material'?'Material':tipo==='mao_obra'?'Mão de Obra':'Frete';
+  APP.notificacoes.unshift({ 
+    id:Date.now(), 
+    cliente:cliente?cliente.nome:'', 
+    msg:`${categoryLabel} registrado — ${desc} — ${qty}x ${formatCurrency(unit)}${frete > 0 ? ' + frete ' + formatCurrency(frete) : ''} = ${formatCurrency(total)}`, 
+    data:new Date().toLocaleString('pt-BR'), 
+    status:'enviada' 
+  });
+  
+  saveData(); // Salvar notificações no localStorage
+  
+  closeModal();
+  renderGastosTable();
+  updateConstrutoraStats();
+  renderNotifList();
+  showToast(`Gasto registrado! ${cliente?cliente.nome:'Cliente'} notificado(a) via WhatsApp.`,'success');
+}
+
+function removeGasto(id) {
+  APP.gastos = APP.gastos.filter(g=>g.id!==id);
+  saveData(); // Salvar no localStorage
+  renderGastosTable();
+  updateConstrutoraStats();
+  showToast('Gasto removido.','info');
+}
+
+function showUploadModal() {
+  showModal('Upload de Mídia', `
+    <div style="display:flex;flex-direction:column;gap:16px">
+      <div>
+        <label style="display:block;font-size:13px;font-weight:500;color:#94a3b8;margin-bottom:8px">Tipo</label>
+        <select id="modal-midia-tipo" class="input-field">
+          <option value="foto">📸 Foto</option>
+          <option value="video">🎬 Vídeo</option>
+          <option value="nota_fiscal">📄 Nota Fiscal</option>
+        </select>
+      </div>
+      <div>
+        <label style="display:block;font-size:13px;font-weight:500;color:#94a3b8;margin-bottom:8px">Descrição</label>
+        <input type="text" id="modal-midia-nome" class="input-field" placeholder="Ex: Foto da fundação">
+      </div>
+      <div>
+        <label style="display:block;font-size:13px;font-weight:500;color:#94a3b8;margin-bottom:8px">Arquivo</label>
+        <div style="border:2px dashed rgba(255,255,255,0.1);border-radius:12px;padding:32px;text-align:center;cursor:pointer;transition:all .2s" onmouseover="this.style.borderColor='rgba(245,158,11,0.3)'" onmouseout="this.style.borderColor='rgba(255,255,255,0.1)'">
+          <div style="font-size:32px;margin-bottom:8px">📁</div>
+          <div style="font-size:13px;color:#94a3b8">Clique ou arraste o arquivo aqui</div>
+          <div style="font-size:11px;color:#475569;margin-top:4px">PNG, JPG, MP4, PDF até 50MB</div>
+        </div>
+      </div>
+    </div>
+  `, `
+    <button class="btn-secondary" onclick="closeModal()">Cancelar</button>
+    <button class="btn-primary" onclick="addMidia()">Fazer Upload</button>
+  `);
+}
+
+function addMidia() {
+  const tipo = document.getElementById('modal-midia-tipo').value;
+  const nome = document.getElementById('modal-midia-nome').value || 'Novo arquivo';
+  const icons = {foto:'📸',video:'🎬',nota_fiscal:'📄'};
+  APP.midias.push({ id:APP.midias.length+1, clienteId:selectedClienteId, tipo, nome, data:new Date().toISOString().split('T')[0], thumb:icons[tipo] });
+  saveData(); // Salvar no localStorage
+  closeModal();
+  renderMidiasGrid();
+  showToast('Arquivo enviado com sucesso!','success');
+}
+
+function initConstrutoraCharts() {
+  const el = document.getElementById('construtora-chart-budget');
+  if(!el) return;
+  const chart = echarts.init(el);
+  const cid = selectedClienteId;
+  const cliente = getCliente(cid);
+  if(!cliente) return;
+  const matTotal = getTotalByTipo(cid,'material');
+  const moTotal = getTotalByTipo(cid,'mao_obra');
+  const frTotal = getTotalByTipo(cid,'frete');
+  const totalReal = matTotal + moTotal + frTotal;
+  const orc = cliente.orcamento;
+  chart.setOption({
+    backgroundColor:'transparent',
+    tooltip:{trigger:'axis',backgroundColor:'#1A3B4C',borderColor:'rgba(255,255,255,0.1)',textStyle:{color:'#e2e8f0',fontFamily:'DM Sans'},formatter:function(p){return p.map(i=>i.marker+' '+i.seriesName+': '+formatCurrency(i.value)).join('<br>')}},
+    legend:{data:['Previsto (Orçamento)','Gasto Real'],textStyle:{color:'#94a3b8',fontFamily:'DM Sans'},top:0},
+    grid:{left:'8%',right:'4%',top:'18%',bottom:'12%'},
+    xAxis:{type:'category',data:['Materiais','Mão de Obra','Fretes','Total Geral'],axisLine:{lineStyle:{color:'rgba(255,255,255,0.06)'}},axisLabel:{color:'#94a3b8',fontFamily:'DM Sans'}},
+    yAxis:{type:'value',splitLine:{lineStyle:{color:'rgba(255,255,255,0.04)'}},axisLabel:{color:'#64748b',fontFamily:'DM Sans',formatter:v=>'R$ '+Math.round(v/1000)+'k'}},
+    series:[
+      {name:'Previsto (Orçamento)',type:'bar',barWidth:36,itemStyle:{color:'rgba(245,158,11,0.25)',borderRadius:[6,6,0,0]},data:[orc*0.55,orc*0.30,orc*0.15,orc]},
+      {name:'Gasto Real',type:'bar',barWidth:36,itemStyle:{color:new echarts.graphic.LinearGradient(0,0,0,1,[{offset:0,color:'#D4AF37'},{offset:1,color:'#B8860B'}]),borderRadius:[6,6,0,0]},data:[matTotal,moTotal,frTotal,totalReal]}
+    ]
+  });
+  window.addEventListener('resize',()=>chart.resize());
+}
+
+function generatePDFReport() {
+  const { jsPDF } = window.jspdf;
+  const doc = new jsPDF();
+  const cid = selectedClienteId;
+  const cliente = getCliente(cid);
+  if(!cliente) return;
+  const gastos = getGastosByCliente(cid);
+  const matT = getTotalByTipo(cid,'material');
+  const moT = getTotalByTipo(cid,'mao_obra');
+  const frT = getTotalByTipo(cid,'frete');
+  const total = matT + moT + frT;
+
+  // Header
+  doc.setFillColor(11,17,32);
+  doc.rect(0,0,210,40,'F');
+  doc.setTextColor(245,158,11);
+  doc.setFontSize(22);
+  doc.setFont('helvetica','bold');
+  doc.text('CR', 14, 22);
+  doc.setTextColor(148,163,184);
+  doc.setFontSize(10);
+  doc.text('Relatório de Gastos da Obra', 14, 32);
+  doc.setTextColor(100,116,139);
+  doc.setFontSize(9);
+  doc.text('Gerado em: ' + new Date().toLocaleDateString('pt-BR'), 150, 32);
+
+  // Client info
+  doc.setTextColor(15,23,42);
+  doc.setFontSize(14);
+  doc.setFont('helvetica','bold');
+  doc.text('Cliente: ' + cliente.nome, 14, 55);
+  doc.setFontSize(11);
+  doc.setFont('helvetica','normal');
+  doc.setTextColor(71,85,105);
+  doc.text('Obra: ' + cliente.obra, 14, 65);
+  doc.text('Orçamento: ' + formatCurrency(cliente.orcamento), 14, 73);
+  doc.text('Total Gasto: ' + formatCurrency(total), 120, 73);
+
+  // Summary table
+  doc.autoTable({
+    startY: 85,
+    head: [['Categoria', 'Total', '% do Orçamento']],
+    body: [
+      ['Materiais', formatCurrency(matT), Math.round(matT/cliente.orcamento*100)+'%'],
+      ['Mão de Obra', formatCurrency(moT), Math.round(moT/cliente.orcamento*100)+'%'],
+      ['Fretes', formatCurrency(frT), Math.round(frT/cliente.orcamento*100)+'%'],
+      ['TOTAL', formatCurrency(total), Math.round(total/cliente.orcamento*100)+'%'],
+    ],
+    theme: 'grid',
+    headStyles: { fillColor: [245,158,11], textColor: [11,17,32], fontStyle: 'bold' },
+    styles: { font: 'helvetica', fontSize: 10 },
+    alternateRowStyles: { fillColor: [248,250,252] },
+  });
+
+  // Detailed expenses
+  doc.autoTable({
+    startY: doc.lastAutoTable.finalY + 15,
+    head: [['Descrição', 'Fornecedor', 'Categoria', 'Valor', 'Data']],
+    body: gastos.map(g => [g.descricao, g.fornecedor, g.tipo==='material'?'Material':g.tipo==='mao_obra'?'Mão de Obra':'Frete', formatCurrency(g.valor), new Date(g.data).toLocaleDateString('pt-BR')]),
+    theme: 'striped',
+    headStyles: { fillColor: [30,41,59], textColor: [226,232,240], fontStyle: 'bold' },
+    styles: { font: 'helvetica', fontSize: 8 },
+  });
+
+  doc.save('relatorio_' + cliente.nome.replace(/\s/g,'_') + '.pdf');
+  showToast('Relatório PDF gerado com sucesso!','success');
+}
+</script>
+<!-- ===== CLIENT DASHBOARD ===== -->
+<script>
+window.renderClientDashboard = function() {
+  document.getElementById('page-client').innerHTML = `
+  <!-- SIDEBAR -->
+  <div class="sidebar" id="client-sidebar">
+    <div style="padding:24px 20px;border-bottom:1px solid rgba(255,255,255,0.06)">
+      <div style="display:flex;align-items:center;gap:10px">
+        <div style="width:36px;height:36px;background:linear-gradient(135deg,#D4AF37,#B8860B);border-radius:10px;display:flex;align-items:center;justify-content:center;font-weight:800;color:#0F2E3D;font-size:13px;font-family:Outfit">CR</div>
+        <div>
+          <div style="font-family:Outfit;font-weight:700;font-size:15px;color:#f1f5f9">CR</div>
+          <div style="font-size:11px;color:#4ade80;font-weight:500">Acompanhamento de Obra</div>
+        </div>
+      </div>
+    </div>
+    <div style="padding:16px 0">
+      <div class="sidebar-link active" onclick="switchClientTab('overview')" data-tab="overview">
+        <span style="font-size:18px">📊</span> Minha Obra
+      </div>
+      <div class="sidebar-link" onclick="switchClientTab('gastos')" data-tab="gastos">
+        <span style="font-size:18px">💰</span> Gastos Detalhados
+      </div>
+      <div class="sidebar-link" onclick="switchClientTab('midias')" data-tab="midias">
+        <span style="font-size:18px">📸</span> Fotos & Documentos
+      </div>
+      <div class="sidebar-link" onclick="switchClientTab('notificacoes')" data-tab="notificacoes">
+        <span style="font-size:18px">🔔</span> Notificações
+      </div>
+    </div>
+    <div style="position:absolute;bottom:0;left:0;right:0;padding:20px;border-top:1px solid rgba(255,255,255,0.06)">
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:12px">
+        <div style="width:34px;height:34px;background:rgba(34,197,94,0.12);border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:#4ade80">JS</div>
+        <div>
+          <div style="font-size:13px;font-weight:600;color:#e2e8f0">João Silva</div>
+          <div style="font-size:11px;color:#64748b">Acesso: Somente Leitura</div>
+        </div>
+      </div>
+      <div style="padding:8px;background:rgba(245,158,11,0.06);border:1px solid rgba(245,158,11,0.1);border-radius:8px;margin-bottom:10px">
+        <div style="font-size:11px;color:#C9A227;font-weight:500">🔒 Acesso exclusivo — Somente leitura</div>
+        <div style="font-size:10px;color:#64748b;margin-top:2px">Acompanhe sua obra em tempo real</div>
+      </div>
+      <button onclick="logout()" style="width:100%;padding:8px;background:rgba(239,68,68,0.08);border:1px solid rgba(239,68,68,0.15);border-radius:8px;color:#f87171;font-size:12px;cursor:pointer;font-family:DM Sans">
+        Sair
+      </button>
+    </div>
+  </div>
+
+  <!-- MAIN -->
+  <div style="padding:32px;min-height:100vh">
+    <!-- HEADER -->
+    <div style="margin-bottom:32px">
+      <div style="display:flex;align-items:center;gap:12px;margin-bottom:8px">
+        <h1 style="font-family:Outfit;font-size:28px;font-weight:800;color:#f1f5f9">Minha Obra</h1>
+        <span class="badge badge-green">Em andamento</span>
+      </div>
+      <p style="font-size:14px;color:#64748b">Residencial Aurora - Apt 302 • Construtora Horizonte</p>
+    </div>
+
+    <!-- TAB: OVERVIEW -->
+    <div id="client-tab-overview">
+      <!-- STATS -->
+      <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:20px;margin-bottom:32px">
+        <div class="card stat-card" style="padding:22px">
+          <div style="font-size:12px;color:#64748b;margin-bottom:8px;text-transform:uppercase;letter-spacing:0.06em">Orçamento</div>
+          <div id="client-stat-orc" style="font-family:Outfit;font-size:26px;font-weight:800;color:#f1f5f9">R$ 350.000</div>
+        </div>
+        <div class="card stat-card" style="padding:22px">
+          <div style="font-size:12px;color:#64748b;margin-bottom:8px;text-transform:uppercase;letter-spacing:0.06em">Total Gasto</div>
+          <div id="client-stat-total" style="font-family:Outfit;font-size:26px;font-weight:800;color:#D4AF37">R$ 0</div>
+        </div>
+        <div class="card stat-card" style="padding:22px">
+          <div style="font-size:12px;color:#64748b;margin-bottom:8px;text-transform:uppercase;letter-spacing:0.06em">Disponível</div>
+          <div id="client-stat-disp" style="font-family:Outfit;font-size:26px;font-weight:800;color:#4ade80">R$ 0</div>
+        </div>
+        <div class="card stat-card" style="padding:22px">
+          <div style="font-size:12px;color:#64748b;margin-bottom:8px;text-transform:uppercase;letter-spacing:0.06em">Utilização</div>
+          <div id="client-stat-pct" style="font-family:Outfit;font-size:26px;font-weight:800;color:#f1f5f9">0%</div>
+        </div>
+      </div>
+
+      <!-- PROGRESS -->
+      <div class="card" style="padding:24px;margin-bottom:24px">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+          <span style="font-size:14px;color:#94a3b8">Progresso do Orçamento</span>
+          <span id="client-pct-label" style="font-size:14px;font-weight:600;color:#D4AF37">0%</span>
+        </div>
+        <div class="progress-bar" style="height:12px">
+          <div id="client-progress-fill" class="progress-fill" style="width:0%;background:linear-gradient(90deg,#D4AF37,#C9A227)"></div>
+        </div>
+        <div style="display:flex;justify-content:space-between;margin-top:8px">
+          <span style="font-size:11px;color:#64748b">R$ 0</span>
+          <span style="font-size:11px;color:#64748b">R$ 350.000</span>
+        </div>
+      </div>
+
+      <!-- CHART -->
+      <div class="card" style="padding:24px;margin-bottom:24px">
+        <h3 style="font-family:Outfit;font-size:16px;font-weight:700;color:#f1f5f9;margin-bottom:20px">Orçamento vs. Gasto Real</h3>
+        <div id="client-chart-budget" style="height:300px"></div>
+      </div>
+
+      <!-- CATEGORY SUMMARY -->
+      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:20px;margin-bottom:24px">
+        <div class="card" style="padding:22px;border-top:3px solid #D4AF37">
+          <div style="font-size:12px;color:#D4AF37;font-weight:600;text-transform:uppercase;letter-spacing:0.06em;margin-bottom:8px">Materiais</div>
+          <div id="client-cat-material" style="font-family:Outfit;font-size:22px;font-weight:800;color:#f1f5f9">R$ 0</div>
+        </div>
+        <div class="card" style="padding:22px;border-top:3px solid #60a5fa">
+          <div style="font-size:12px;color:#60a5fa;font-weight:600;text-transform:uppercase;letter-spacing:0.06em;margin-bottom:8px">Mão de Obra</div>
+          <div id="client-cat-mao_obra" style="font-family:Outfit;font-size:22px;font-weight:800;color:#f1f5f9">R$ 0</div>
+        </div>
+        <div class="card" style="padding:22px;border-top:3px solid #4ade80">
+          <div style="font-size:12px;color:#4ade80;font-weight:600;text-transform:uppercase;letter-spacing:0.06em;margin-bottom:8px">Fretes</div>
+          <div id="client-cat-frete" style="font-family:Outfit;font-size:22px;font-weight:800;color:#f1f5f9">R$ 0</div>
+        </div>
+      </div>
+
+      <!-- REQUEST PDF -->
+      <div class="card" style="padding:24px;display:flex;align-items:center;justify-content:space-between">
+        <div>
+          <h3 style="font-family:Outfit;font-size:16px;font-weight:700;color:#f1f5f9;margin-bottom:4px">Solicitar Relatório Completo</h3>
+          <p style="font-size:13px;color:#64748b">Gere um PDF com todos os detalhes financeiros da sua obra.</p>
+        </div>
+        <button class="btn-primary" onclick="generateClientPDF()" style="display:flex;align-items:center;gap:8px">
+          📋 Gerar Relatório PDF
+        </button>
+      </div>
+    </div>
+
+    <!-- TAB: GASTOS -->
+    <div id="client-tab-gastos" style="display:none">
+      <div style="display:flex;gap:8px;margin-bottom:24px">
+        <button class="tab-btn active" onclick="switchClientExpenseTab('todos')" data-cetype="todos">Todos</button>
+        <button class="tab-btn" onclick="switchClientExpenseTab('material')" data-cetype="material">🧱 Materiais</button>
+        <button class="tab-btn" onclick="switchClientExpenseTab('mao_obra')" data-cetype="mao_obra">👷 Mão de Obra</button>
+        <button class="tab-btn" onclick="switchClientExpenseTab('frete')" data-cetype="frete">🚛 Fretes</button>
+      </div>
+      <div class="card" style="padding:0;overflow:hidden">
+        <table class="data-table">
+          <thead><tr><th>Descrição</th><th>Categoria</th><th>Fornecedor</th><th>Valor</th><th>Data</th></tr></thead>
+          <tbody id="client-gastos-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- TAB: MIDIAS -->
+    <div id="client-tab-midias" style="display:none">
+      <div style="display:flex;gap:8px;margin-bottom:24px">
+        <button class="tab-btn active" onclick="filterClientMidias('todos')" data-cmtype="todos">Todos</button>
+        <button class="tab-btn" onclick="filterClientMidias('foto')" data-cmtype="foto">📸 Fotos</button>
+        <button class="tab-btn" onclick="filterClientMidias('video')" data-cmtype="video">🎬 Vídeos</button>
+        <button class="tab-btn" onclick="filterClientMidias('nota_fiscal')" data-cmtype="nota_fiscal">📄 Notas Fiscais</button>
+      </div>
+      <div id="client-midias-grid" style="display:grid;grid-template-columns:repeat(4,1fr);gap:16px"></div>
+    </div>
+
+    <!-- TAB: NOTIFICACOES -->
+    <div id="client-tab-notificacoes" style="display:none">
+      <div id="client-notif-list"></div>
+    </div>
+  </div>`;
+  updateClientStats();
+  renderClientGastosTable();
+  renderClientMidiasGrid();
+  renderClientNotifList();
+}
+
+let currentClientExpenseTab = 'todos';
+
+function switchClientTab(tab) {
+  ['overview','gastos','midias','notificacoes'].forEach(t => {
+    const el = document.getElementById('client-tab-'+t);
+    if(el) el.style.display = t===tab ? 'block' : 'none';
+  });
+  document.querySelectorAll('#client-sidebar .sidebar-link').forEach(l => {
+    l.classList.toggle('active', l.dataset.tab === tab);
+  });
+  if(tab==='overview') initClientCharts();
+}
+
+function switchClientExpenseTab(tab) {
+  currentClientExpenseTab = tab;
+  document.querySelectorAll('[data-cetype]').forEach(b => b.classList.toggle('active', b.dataset.cetype===tab));
+  renderClientGastosTable();
+}
+
+function updateClientStats() {
+  const cid = APP.currentUser.id;
+  const cliente = getCliente(cid);
+  if(!cliente) return;
+  const total = getTotalGasto(cid);
+  const orc = cliente.orcamento;
+  const disp = orc - total;
+  const pct = orc > 0 ? Math.round((total/orc)*100) : 0;
+  const el = id => document.getElementById(id);
+  if(el('client-stat-orc')) el('client-stat-orc').textContent = formatCurrency(orc);
+  if(el('client-stat-total')) el('client-stat-total').textContent = formatCurrency(total);
+  if(el('client-stat-disp')) { el('client-stat-disp').textContent = formatCurrency(disp); el('client-stat-disp').style.color = disp < 0 ? '#f87171' : '#4ade80'; }
+  if(el('client-stat-pct')) el('client-stat-pct').textContent = pct + '%';
+  if(el('client-pct-label')) el('client-pct-label').textContent = pct + '%';
+  if(el('client-progress-fill')) el('client-progress-fill').style.width = Math.min(pct,100) + '%';
+  if(el('client-cat-material')) el('client-cat-material').textContent = formatCurrency(getTotalByTipo(cid,'material'));
+  if(el('client-cat-mao_obra')) el('client-cat-mao_obra').textContent = formatCurrency(getTotalByTipo(cid,'mao_obra'));
+  if(el('client-cat-frete')) el('client-cat-frete').textContent = formatCurrency(getTotalByTipo(cid,'frete'));
+}
+
+window.renderClientGastosTable = function() {
+  const tbody = document.getElementById('client-gastos-tbody');
+  if(!tbody) return;
+  let gastos = getGastosByCliente(APP.currentUser.id);
+  if(currentClientExpenseTab !== 'todos') gastos = gastos.filter(g => g.tipo === currentClientExpenseTab);
+  const tipoLabels = {material:'🧱 Material',mao_obra:'👷 Mão de Obra',frete:'🚛 Frete'};
+  const tipoColors = {material:'#D4AF37',mao_obra:'#60a5fa',frete:'#4ade80'};
+  tbody.innerHTML = gastos.map(g => `
+    <tr>
+      <td style="font-weight:500;color:#e2e8f0">${g.descricao}</td>
+      <td><span class="badge" style="background:${tipoColors[g.tipo]}15;color:${tipoColors[g.tipo]};border:1px solid ${tipoColors[g.tipo]}25;font-size:11px">${tipoLabels[g.tipo]}</span></td>
+      <td style="font-size:13px;color:#94a3b8">${g.fornecedor}</td>
+      <td style="font-weight:700;color:#f1f5f9;font-family:Outfit">${formatCurrency(g.valor)}</td>
+      <td style="font-size:13px;color:#94a3b8">${new Date(g.data).toLocaleDateString('pt-BR')}</td>
+    </tr>
+  `).join('');
+}
+
+window.renderClientMidiasGrid = function() {
+  const grid = document.getElementById('client-midias-grid');
+  if(!grid) return;
+  const midias = APP.midias.filter(m => m.clienteId === APP.currentUser.id);
+  const typeIcons = {foto:'📸',video:'🎬',nota_fiscal:'📄'};
+  const typeLabels = {foto:'Foto',video:'Vídeo',nota_fiscal:'Nota Fiscal'};
+  const typeBgs = {foto:'rgba(245,158,11,0.08)',video:'rgba(168,85,247,0.08)',nota_fiscal:'rgba(59,130,246,0.08)'};
+  grid.innerHTML = midias.map(m => `
+    <div class="card" style="padding:0;overflow:hidden">
+      <div style="height:160px;background:${typeBgs[m.tipo]};display:flex;align-items:center;justify-content:center;font-size:48px">${typeIcons[m.tipo]}</div>
+      <div style="padding:14px">
+        <div style="font-size:13px;font-weight:600;color:#e2e8f0;margin-bottom:4px">${m.nome}</div>
+        <div style="display:flex;justify-content:space-between;align-items:center">
+          <span style="font-size:11px;color:#64748b">${new Date(m.data).toLocaleDateString('pt-BR')}</span>
+          <span class="badge" style="background:${typeBgs[m.tipo]};font-size:10px">${typeLabels[m.tipo]}</span>
+        </div>
+      </div>
+    </div>
+  `).join('');
+}
+
+function filterClientMidias(type) {
+  document.querySelectorAll('[data-cmtype]').forEach(b => b.classList.toggle('active', b.dataset.cmtype===type));
+  const grid = document.getElementById('client-midias-grid');
+  if(!grid) return;
+  let midias = APP.midias.filter(m => m.clienteId === APP.currentUser.id);
+  if(type !== 'todos') midias = midias.filter(m => m.tipo === type);
+  const typeIcons = {foto:'📸',video:'🎬',nota_fiscal:'📄'};
+  const typeLabels = {foto:'Foto',video:'Vídeo',nota_fiscal:'Nota Fiscal'};
+  const typeBgs = {foto:'rgba(245,158,11,0.08)',video:'rgba(168,85,247,0.08)',nota_fiscal:'rgba(59,130,246,0.08)'};
+  grid.innerHTML = midias.map(m => `
+    <div class="card" style="padding:0;overflow:hidden">
+      <div style="height:160px;background:${typeBgs[m.tipo]};display:flex;align-items:center;justify-content:center;font-size:48px">${typeIcons[m.tipo]}</div>
+      <div style="padding:14px">
+        <div style="font-size:13px;font-weight:600;color:#e2e8f0;margin-bottom:4px">${m.nome}</div>
+        <div style="display:flex;justify-content:space-between;align-items:center">
+          <span style="font-size:11px;color:#64748b">${new Date(m.data).toLocaleDateString('pt-BR')}</span>
+          <span class="badge" style="background:${typeBgs[m.tipo]};font-size:10px">${typeLabels[m.tipo]}</span>
+        </div>
+      </div>
+    </div>
+  `).join('');
+}
+
+window.renderClientNotifList = function() {
+  const list = document.getElementById('client-notif-list');
+  if(!list) return;
+  const cliente = getCliente(APP.currentUser.id);
+  const clienteNome = cliente ? cliente.nome : '';
+  const notifs = APP.notificacoes.filter(n => n.cliente === clienteNome);
+  
+  if(notifs.length === 0) {
+    list.innerHTML = '<div style="text-align:center;padding:40px;color:#64748b">Nenhuma notificação ainda.</div>';
+    return;
+  }
+  
+  list.innerHTML = notifs.map(n => `
+    <div class="card" style="padding:16px 20px;margin-bottom:10px;display:flex;align-items:center;gap:14px">
+      <div style="width:38px;height:38px;background:rgba(34,197,94,0.1);border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0">📱</div>
+      <div style="flex:1">
+        <div style="font-size:13px;color:#e2e8f0">${n.msg}</div>
+      </div>
+      <div style="font-size:11px;color:#64748b;white-space:nowrap">${n.data}</div>
+    </div>
+  `).join('');
+}
+
+function initClientCharts() {
+  const el = document.getElementById('client-chart-budget');
+  if(!el) return;
+  const chart = echarts.init(el);
+  const cid = APP.currentUser.id;
+  const cliente = getCliente(cid);
+  if(!cliente) return;
+  const matT = getTotalByTipo(cid,'material');
+  const moT = getTotalByTipo(cid,'mao_obra');
+  const frT = getTotalByTipo(cid,'frete');
+  const totalR = matT + moT + frT;
+  const orc = cliente.orcamento;
+  chart.setOption({
+    backgroundColor:'transparent',
+    tooltip:{trigger:'axis',backgroundColor:'#1A3B4C',borderColor:'rgba(255,255,255,0.1)',textStyle:{color:'#e2e8f0',fontFamily:'DM Sans'},formatter:p=>p.map(i=>i.marker+' '+i.seriesName+': '+formatCurrency(i.value)).join('<br>')},
+    legend:{data:['Previsto','Gasto Real'],textStyle:{color:'#94a3b8',fontFamily:'DM Sans'},top:0},
+    grid:{left:'8%',right:'4%',top:'18%',bottom:'12%'},
+    xAxis:{type:'category',data:['Materiais','Mão de Obra','Fretes','Total'],axisLine:{lineStyle:{color:'rgba(255,255,255,0.06)'}},axisLabel:{color:'#94a3b8',fontFamily:'DM Sans'}},
+    yAxis:{type:'value',splitLine:{lineStyle:{color:'rgba(255,255,255,0.04)'}},axisLabel:{color:'#64748b',fontFamily:'DM Sans',formatter:v=>'R$ '+Math.round(v/1000)+'k'}},
+    series:[
+      {name:'Previsto',type:'bar',barWidth:40,itemStyle:{color:'rgba(96,165,250,0.25)',borderRadius:[6,6,0,0]},data:[orc*0.55,orc*0.30,orc*0.15,orc]},
+      {name:'Gasto Real',type:'bar',barWidth:40,itemStyle:{color:new echarts.graphic.LinearGradient(0,0,0,1,[{offset:0,color:'#D4AF37'},{offset:1,color:'#B8860B'}]),borderRadius:[6,6,0,0]},data:[matT,moT,frT,totalR]}
+    ]
+  });
+  window.addEventListener('resize',()=>chart.resize());
+}
+
+function generateClientPDF() {
+  const { jsPDF } = window.jspdf;
+  const doc = new jsPDF();
+  const cid = APP.currentUser.id;
+  const cliente = getCliente(cid);
+  if(!cliente) return;
+  const gastos = getGastosByCliente(cid);
+  const matT = getTotalByTipo(cid,'material');
+  const moT = getTotalByTipo(cid,'mao_obra');
+  const frT = getTotalByTipo(cid,'frete');
+  const total = matT + moT + frT;
+
+  doc.setFillColor(11,17,32);
+  doc.rect(0,0,210,40,'F');
+  doc.setTextColor(245,158,11);
+  doc.setFontSize(22);
+  doc.setFont('helvetica','bold');
+  doc.text('CR', 14, 22);
+  doc.setTextColor(148,163,184);
+  doc.setFontSize(10);
+  doc.text('Relatório da Obra — ' + cliente.nome, 14, 32);
+  doc.setTextColor(100,116,139);
+  doc.setFontSize(9);
+  doc.text('Gerado em: ' + new Date().toLocaleDateString('pt-BR'), 150, 32);
+
+  doc.setTextColor(15,23,42);
+  doc.setFontSize(14);
+  doc.setFont('helvetica','bold');
+  doc.text(cliente.obra, 14, 55);
+  doc.setFontSize(11);
+  doc.setFont('helvetica','normal');
+  doc.setTextColor(71,85,105);
+  doc.text('Construtora: Construtora Horizonte', 14, 65);
+  doc.text('Orçamento: ' + formatCurrency(cliente.orcamento) + '  |  Gasto: ' + formatCurrency(total) + '  |  Disponível: ' + formatCurrency(cliente.orcamento - total), 14, 73);
+
+  doc.autoTable({
+    startY: 85,
+    head: [['Categoria', 'Total', '% do Orçamento']],
+    body: [
+      ['Materiais', formatCurrency(matT), Math.round(matT/cliente.orcamento*100)+'%'],
+      ['Mão de Obra', formatCurrency(moT), Math.round(moT/cliente.orcamento*100)+'%'],
+      ['Fretes', formatCurrency(frT), Math.round(frT/cliente.orcamento*100)+'%'],
+      ['TOTAL', formatCurrency(total), Math.round(total/cliente.orcamento*100)+'%'],
+    ],
+    theme: 'grid',
+    headStyles: { fillColor: [245,158,11], textColor: [11,17,32], fontStyle: 'bold' },
+    styles: { font: 'helvetica', fontSize: 10 },
+  });
+
+  doc.autoTable({
+    startY: doc.lastAutoTable.finalY + 15,
+    head: [['Descrição', 'Categoria', 'Fornecedor', 'Valor', 'Data']],
+    body: gastos.map(g => [g.descricao, g.tipo==='material'?'Material':g.tipo==='mao_obra'?'Mão de Obra':'Frete', g.fornecedor, formatCurrency(g.valor), new Date(g.data).toLocaleDateString('pt-BR')]),
+    theme: 'striped',
+    headStyles: { fillColor: [30,41,59], textColor: [226,232,240], fontStyle: 'bold' },
+    styles: { font: 'helvetica', fontSize: 8 },
+  });
+
+  doc.save('minha_obra_' + cliente.nome.replace(/\s/g,'_') + '.pdf');
+  showToast('Relatório PDF gerado com sucesso!','success');
+}
+</script>
+
+<script>
+// Função de inicialização
+function inicializarSistema() {
+  // Verificar se há código de convite na URL
+  const urlParams = new URLSearchParams(window.location.search);
+  const inviteCode = urlParams.get('code');
+  const page = urlParams.get('page');
+  
+  // Renderizar todas as páginas
+  window.renderLanding();
+  window.renderLogin();
+  window.renderRegister();
+  window.renderClientRegister();
+  window.renderConstrutoraRegister();
+  window.renderAdminDashboard();
+  window.renderConstrutoraDashboard();
+  window.renderClientDashboard();
+  if (window.lucide) lucide.createIcons();
+  
+  // Se há código de convite, mostrar página de cadastro
+  if (inviteCode && page === 'construtora-register') {
+    document.querySelectorAll('.page, .dashboard-page').forEach(p => p.classList.remove('active'));
+    const pageEl = document.getElementById('page-construtora-register');
+    if (pageEl) {
+      pageEl.classList.add('active');
+    }
+    APP.currentPage = 'construtora-register';
+  } else if (inviteCode && page === 'client-register') {
+    document.querySelectorAll('.page, .dashboard-page').forEach(p => p.classList.remove('active'));
+    const pageEl = document.getElementById('page-client-register');
+    if (pageEl) {
+      pageEl.classList.add('active');
+    }
+    APP.currentPage = 'client-register';
+  }
+}
+
+// Executar inicialização após todas as funções serem definidas
+// Aguardar um pouco para garantir que todos os scripts foram carregados
+setTimeout(() => {
+  if (typeof window.renderLanding === 'function') {
+    inicializarSistema();
+  } else {
+    console.error('Funções não carregadas. Recarregando página...');
+    location.reload();
+  }
+}, 100);
+</script>
+
+</body>
+</html>
